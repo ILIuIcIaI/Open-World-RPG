@@ -104,9 +104,10 @@ export function chest(x, y, content, label, { img = { name: '!Chest', index: 0 }
 }
 // Untersuchbares (unsichtbares) Objekt
 export const sign = (x, y, lines, name = 'Schild') => ev(x, y, name, page({ list: text(lines), priority: 0 }));
-// NPC mit Text und optionaler Zufallsbewegung
+// NPC mit Text und optionaler Zufallsbewegung (ohne Zeilen kein Textfenster, sonst stuende dort nur der Name)
 export function npc(x, y, name, img, lines, { move = 0, face = null, dir = 2, extra = [] } = {}) {
-  return ev(x, y, name, page({ image: { ...img, dir }, move, freq: 3, speed: 2, list: [...text([`\\C[6]${name}:\\C[0]`, ...lines], face), ...extra] }));
+  const hello = lines.length ? text([`\\C[6]${name}:\\C[0]`, ...lines], face) : [];
+  return ev(x, y, name, page({ image: { ...img, dir }, move, freq: 3, speed: 2, list: [...hello, ...extra] }));
 }
 // Uebergang (Tuer, Treppe): beim Betreten
 export const door = (x, y, mapId, tx, ty, dir = 0, name = 'Tür', extra = []) =>

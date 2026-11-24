@@ -14,6 +14,9 @@ Die erste komplette Fassung: Man kann das Spiel vom Start bis zum Ende durchspie
 - Fünf Gefährten, sichtbare Gegner, versteckte Truhen, Gedenksteine und Entdeckungsorte.
 - Dörfer gemütlich und verwinkelt, mit Gärten, Tieren und Funden. Jedes Wohnhaus bietet etwas: Aufgabe, Truhe, Hinweis, Heilen, Tausch, Geschichten oder Essen.
 
+**Nachbesserung (24.11.2026)**
+- **Wirte:** Alle 8 Wirte öffneten zuerst ein leeres Textfenster, in dem nur ihr Name stand. Jetzt beginnen sie gleich mit dem Angebot. Gefunden hat das die interaktive Karte. Das Video zeigt noch den alten Stand.
+
 **Interaktive Karte (nachgereicht, 24.11.2026)**
 - `Open-World-RPG-Karte-v0.1.html`: Welt, Dörfer, Innenräume und Dungeons zum Anklicken.
   - Gezeigt werden alle Figuren mit Dialogen, Truheninhalte, Läden mit Preisen, Aufgaben, Gegner mit Werten und Bosse.
