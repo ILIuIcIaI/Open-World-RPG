@@ -97,6 +97,20 @@ Stand: 23.11.2026, erste spielbare Fassung fertig, beide Builds getestet.
   - `compare_game.cjs`: Pixelvergleich mit dem Spiel, Ergebnis vom 24.11.: 5 von 6 Stellen 100 % gleich, Möwenkap nur animiertes Wasser anders
   - `test_karte.cjs`: Bedienung, ohne Fehler
 
+## Update v0.2 (Wunschliste des Nutzers vom 24.11.2026, in dieser Reihenfolge)
+1. Hitboxen: **erledigt** (siehe CHANGELOG, Prüfung mit `world/reach_game.cjs [--welt]`).
+2. Musik und Umgebungsgeräusche:
+   - Jedes Gebiet bekommt eigene Musik, Innenräume leisere Musik.
+   - Geräusche: Stimmen im Gasthaus, Tiere im Dorf.
+   - Die Dungeon-Musik bleibt.
+3. Tiefe:
+   - Höhenunterschiede, Parallax, Brücken, mehr vertikale Karten.
+   - Innen ein zweites Stockwerk mit Geländer.
+4. Innenräume gemütlicher und voller, auch in der Raummitte.
+5. Cutscenes und Story, vor allem ein richtiger Anfang. Dazu ein passender Spielname.
+6. Kampf in Seitenansicht: in MV eingebaut (System → Seitenansicht), testen und mit dem Kampfsystem-Entwurf abstimmen.
+Am Ende Walkthrough-Video und interaktive Karte neu erzeugen.
+
 ## Offen / Ideen
 - Kampfsystem: Eine eigene Session entwirft ein Action-Kampfsystem (`Entwürfe/Kampfsystem/`). Bisher Standard-Rundenkampf.
 - Gebietsmusik (Stadt- und Gebietsmusik je Region) fehlt noch, überall Field1.

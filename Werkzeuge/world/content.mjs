@@ -106,7 +106,7 @@ export async function apply(ctx, maps) {
       }
       const keys = D.enc, n = Math.round(cave.width * cave.height / 230);
       for (const c of scatter(cells, { minDist: 7, max: n, seed: id })) {
-        const list = troopsFor(keys[Math.floor(Math.random() * keys.length)]);
+        const list = troopsFor(keys[(c.x * 5 + c.y * 11 + id) % keys.length]);   // fest statt Zufall: jeder Lauf gleich
         const e = enemyEvent(list[(c.x * 7 + c.y * 3) % list.length]); e.x = c.x; e.y = c.y; add(e);
       }
     }
@@ -148,6 +148,26 @@ export async function afterShape(ctx, maps) {
   const st = ctx.start || ctx.towns[0];
   const reach = bfsReach(pass, MW, MH, st.mx, st.my);
   ctx.reach = reach;
+  // Figuren, an die man nicht herankommt (Nische zwischen Haeusern, Baeumen, Felsen), auf das naechste
+  // erreichbare Feld ruecken. Ziel nur mitten im Freien (alle 4 Nachbarn erreichbar), damit sie keine Gasse versperren.
+  {
+    const talk = e => e.pages[0] && e.pages[0].trigger === 0 && e.pages[0].list.some(c => c.code === 101)
+      && !/^(Truhe|Gegner|Tier|Fund|Schild|Gedenkstein|Gräber|Boot)$/.test(e.name) && !/Tür$/.test(e.name);
+    const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([a, b]) => reach[(y + b) * MW + x + a]);
+    const open = i => reach[i] && !evAt.has(i) && [1, -1, MW, -MW].every(d => reach[i + d] && !evAt.has(i + d)) && !w.L[2][i];
+    let moved = 0;
+    for (const e of w.events) {
+      if (!talk(e) || near(e.x, e.y)) continue;
+      let best = null;
+      for (let r2 = 1; r2 <= 40 && !best; r2++) for (let dy = -r2; dy <= r2 && !best; dy++) for (let dx = -r2; dx <= r2; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r2) continue;
+        const i = (e.y + dy) * MW + e.x + dx; if (open(i)) { best = [e.x + dx, e.y + dy]; break; }
+      }
+      if (!best) { console.log(`  WARNUNG: ${e.name} (${e.x - R},${e.y - R}) nicht erreichbar, kein freier Platz in der Nähe`); continue; }
+      evAt.delete(e.y * MW + e.x); e.x = best[0]; e.y = best[1]; evAt.add(e.y * MW + e.x); moved++;
+    }
+    if (moved) console.log(`  ${moved} unerreichbare Figuren auf erreichbare Felder gerückt`);
+  }
   let cnt = 0; for (let i = 0; i < reach.length; i++) cnt += reach[i];
   // Pruefen: alle Orte und Dungeon-Eingaenge erreichbar?
   for (const t of ctx.towns) { let ok = false; for (let y = -8; y <= 8 && !ok; y++) for (let x = -8; x <= 8 && !ok; x++) if (reach[(t.my + y) * MW + t.mx + x]) ok = true; if (!ok) console.log('  NICHT ERREICHBAR (Ort):', t.name); }

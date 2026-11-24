@@ -1,5 +1,16 @@
 # Änderungen
 
+## In Arbeit (v0.2)
+
+**Hitboxen**
+- **Dungeons:** Der Fels um die Gänge war begehbar, man lief mitten durch die Wände. Jetzt sind alle Felsdecken gesperrt.
+  - Im Spiel geprüft: In allen 8 Dungeons sind alle 3974 Schritte vom Boden in den Fels gesperrt.
+- **Draußen:** Regalwände und Marktstand-Fronten waren begehbar, jetzt gesperrt.
+- **Innen:** Der kleine Tisch war begehbar, jetzt gesperrt.
+- **Unerreichbare Figuren:** 9 Figuren standen in Nischen, in die man nicht hineinkam. Betroffen waren Torvald, Lorin, Rieke und sechs Reisende. Der Generator rückt solche Figuren jetzt auf das nächste freie, erreichbare Feld.
+- **Prüfung `Werkzeuge/world/reach_game.cjs`:** Sie nutzt die echte Begehbarkeit des Spiels. In jedem Innenraum und Dungeon muss alles erreichbar sein, mit `--welt` auch alles auf der Oberwelt (außer auf der Insel, die man nur per Schiff erreicht).
+- Die Gegnergruppen in den Dungeons werden jetzt fest statt zufällig gewählt, damit jeder Lauf des Generators gleich ausfällt.
+
 ## v0.1 – Erste spielbare Fassung (24.11.2026)
 
 Die erste komplette Fassung: Man kann das Spiel vom Start bis zum Ende durchspielen.

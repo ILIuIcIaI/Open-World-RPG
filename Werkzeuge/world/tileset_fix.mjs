@@ -6,15 +6,21 @@ import { PROJ } from './lib.mjs';
 export function fixTilesets() {
   const f = path.join(PROJ, 'data/Tilesets.json');
   const ts = JSON.parse(fs.readFileSync(f, 'utf8'));
-  const out = ts[2].flags, ins = ts[3].flags;
+  const out = ts[2].flags, ins = ts[3].flags, dun = ts[4].flags;
   const star = (fl, id) => { fl[id] = (fl[id] & ~0x0f) | 0x10; };
+  const block = (fl, id) => { fl[id] = (fl[id] & ~0x10) | 0x0f; };
   // Aussen: Baumkronen, die sonst sperren, als "ueber Figuren" (Stern) zeichnen
   for (const id of [158, 169]) star(out, id);
-  // Innen: Decken/Wandoberseiten (A4 Oberseiten-Arten) immer gesperrt
-  for (let kind = 80; kind < 128; kind++) {
+  // Aussen: Regalwaende und Marktstand-Fronten sperren (waren begehbar)
+  for (const id of [212, 213, 214, 215, 220, 221, 222, 223]) block(out, id);
+  // Innen: kleiner Tisch sperren (war begehbar)
+  block(ins, 106);
+  // Innen und Dungeons: Decken/Wandoberseiten (A4 Oberseiten-Arten) immer gesperrt.
+  // Im Dungeon-Kachelsatz waren sie begehbar: Man lief mitten durch den Fels.
+  for (const fl of [ins, dun]) for (let kind = 80; kind < 128; kind++) {
     if (Math.floor((kind - 80) / 8) % 2 !== 0) continue;
     const base = 5888 + (kind - 80) * 48;
-    for (let s = 0; s < 48; s++) ins[base + s] |= 0x0f;
+    for (let s = 0; s < 48; s++) fl[base + s] = (fl[base + s] & ~0x10) | 0x0f;
   }
   fs.writeFileSync(f, JSON.stringify(ts));
 }
