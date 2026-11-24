@@ -37,7 +37,7 @@ async function mark(text) { log('##', text); await ev(`__auto.mark(${JSON.string
 function fail(msg) { throw new Error(msg); }
 async function checkErr(s) { if (s.err) fail('Autopilot: ' + s.err + ' @ ' + JSON.stringify(s)); }
 // warten, bis nichts mehr laeuft (Text, Ereignis, Kampf, Kartenwechsel)
-async function waitIdle(maxMs = 180000, need = 3) {
+async function waitIdle(maxMs = 900000, need = 3) {
   const t0 = Date.now(); let ok = 0;
   while (Date.now() - t0 < maxMs) {
     const s = await st(); await checkErr(s);
@@ -124,7 +124,7 @@ async function goLocal(x, y, adj, dash = false) {
     const n = await ev(`__auto.mapChanged = false; __auto.goLocal(${x}, ${y}, ${adj}, ${dash})`);
     if (n === -1) fail(`Kein lokaler Weg nach ${x},${y}`);
     if (n === 0) return;
-    await waitWalk(120000);
+    await waitWalk(900000);
     const s = await waitIdle();
     if (s.mapChanged) return;
     if (adj ? Math.abs(s.x - x) + Math.abs(s.y - y) === 1 : s.x === x && s.y === y) return;

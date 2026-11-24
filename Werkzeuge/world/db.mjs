@@ -233,6 +233,8 @@ const ger = { 1: ['Kampfunfähig', ' fällt!', ' fällt!', '', ' steht wieder au
   7: ['Wut', ' rast vor Wut!', ' rast vor Wut!', '', ' beruhigt sich.'], 8: ['Verwirrt', ' ist verwirrt!', ' ist verwirrt!', '', ' ist wieder klar.'],
   9: ['Betört', ' ist betört!', ' ist betört!', '', ' kommt zu sich.'], 10: ['Schlaf', ' schläft ein!', ' schläft ein!', ' schläft.', ' wacht auf!'], 11: ['Gelähmt', ' ist gelähmt!', ' ist gelähmt!', '', ' kann sich wieder bewegen.'], 12: ['Betäubt', ' ist betäubt!', ' ist betäubt!', '', ' ist wieder bei sich.'] };
 for (const [id, [name, m1, m2, m3, m4]] of Object.entries(ger)) if (st[id]) Object.assign(st[id], { name, message1: m1, message2: m2, message3: m3, message4: m4 });
+// Gift fairer fuer den Anfang: 5 % statt 10 % pro Runde, endet nach dem Kampf
+if (st[4]) { st[4].traits = st[4].traits.map(t => t.code === 22 && t.dataId === 7 ? { ...t, value: -0.05 } : t); st[4].removeAtBattleEnd = true; }
 write('States.json', st);
 
 // ---------------- Allgemeine Ereignisse ----------------

@@ -21,7 +21,8 @@ Die erste komplette Fassung: Man kann das Spiel vom Start bis zum Ende durchspie
   - Die Hornissenkönigin hat nur noch eine Wespe dabei.
 - **Erfahrung:** Gegner geben doppelt so viel Erfahrung wie vorher. Für den Endgegner muss man nicht mehr stundenlang trainieren.
 - **Neue Gefährten** steigen auf Jorins Stufe ein, statt weit darunter.
-- **Gift:** Der Giftstachel vergiftet seltener (30 statt 50 %).
+- **Gift:** Der Giftstachel vergiftet seltener (30 statt 50 %). Gift kostet pro Runde 5 statt 10 % der Lebenspunkte und endet nach dem Kampf.
+- **Gegend um Lindenfeld:** Dort tauchen Wespen nur noch einzeln auf.
 - **Königshonig:** Die Hornissenkönigin gab ihn doppelt. Jetzt gibt es ihn nur einmal.
 - **Gezeitengrotte:** Eine Truhe lag hinter Wasser und war nicht erreichbar. Wasserlachen in Dungeons schneiden jetzt nie mehr Bereiche ab.
 - **Tiere:** Hunde und Katzen versperrten schmale Gassen und Stege. Frei laufende Tiere bleiben jetzt an ihrem Platz, schauen sich um und hüpfen. Hühner und Pferde laufen weiter in ihren Gehegen herum.

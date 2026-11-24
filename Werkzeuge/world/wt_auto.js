@@ -219,3 +219,11 @@
     return _sa.call(this);
   };
 })();
+(function() {
+  var A = window.__auto;
+  var _ap = Game_Action.prototype.apply;
+  Game_Action.prototype.apply = function(target) {
+    _ap.call(this, target);
+    try { var r = target.result(), it = this.item(); A.blog.push('  -> ' + (target.isActor() ? target.name() : target.originalName()) + ': ' + (it ? it.name : '') + ' ' + (r.missed ? 'verfehlt' : r.evaded ? 'ausgewichen' : (r.hpDamage + ' Schaden')) + (r.critical ? ' krit' : '')); if (A.blog.length > 80) A.blog.shift(); } catch (e) {}
+  };
+})();
