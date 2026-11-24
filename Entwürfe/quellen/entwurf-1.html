@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1d232b;font-family:"Segoe UI",Arial,sans-serif;color:#eee}
+.wrap{padding:22px 26px;display:inline-block} h1{margin:0 0 4px;font-size:30px} .sub{font-size:17px;color:#cdd;margin-bottom:14px;max-width:1300px}
+.row{display:flex;gap:22px;align-items:flex-start} .map{position:relative;width:1000px;height:1000px;box-shadow:0 0 0 3px #0008}
+.map img{position:absolute;left:0;top:0;width:1000px;height:1000px;image-rendering:auto} .map svg{position:absolute;left:0;top:0}
+.grid{stroke:#ffffff;stroke-opacity:.16;stroke-width:1;stroke-dasharray:4 4}
+.road{fill:none;stroke:#f3dfb4;stroke-width:3.2;stroke-dasharray:7 4;stroke-linecap:round;filter:drop-shadow(0 0 1.5px #000a)}
+.lab{text-anchor:middle;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:3.5px;stroke-linejoin:round;fill:#fff}
+.town{font-size:16px} .folk{font-size:11.5px;fill:#ffe9a8;font-weight:600} .small{font-size:12px;fill:#e6e6e6} .dunl{fill:#ffb3a8}
+.house{fill:#f4ead0;stroke:#000;stroke-width:1} .roof{fill:#c4472e;stroke:#000;stroke-width:1} .star{fill:#ffe14a;stroke:#000;stroke-width:1.2}
+.dun{fill:#6b5a4a;stroke:#000;stroke-width:1.2} .startring{fill:none;stroke:#fff35a;stroke-width:3;stroke-dasharray:5 3}
+.legend{background:#0003;padding:12px 16px;border-radius:8px;font-size:15px;line-height:1.7;min-width:250px}
+.sw{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:8px;border:1px solid #0008}
+.legend h3{margin:6px 0 4px;font-size:16px}
+</style></head><body><div class="wrap"><h1>Entwurf 1: Der Kontinent</h1><div class="sub">Ein großer Kontinent, rundherum Meer. Alle Wege führen sternförmig zur Mitte. 1000 × 1000 Felder (25 Teilkarten).</div><div class="row">
+<div class="map"><img src="entwurf-1-gelaende.png"><svg width="1000" height="1000" viewBox="0 0 1000 1000"><line x1="200.0" y1="0" x2="200.0" y2="1000.0" class="grid"/>
+<line x1="400.0" y1="0" x2="400.0" y2="1000.0" class="grid"/>
+<line x1="600.0" y1="0" x2="600.0" y2="1000.0" class="grid"/>
+<line x1="800.0" y1="0" x2="800.0" y2="1000.0" class="grid"/>
+<line x1="0" y1="200.0" x2="1000.0" y2="200.0" class="grid"/>
+<line x1="0" y1="400.0" x2="1000.0" y2="400.0" class="grid"/>
+<line x1="0" y1="600.0" x2="1000.0" y2="600.0" class="grid"/>
+<line x1="0" y1="800.0" x2="1000.0" y2="800.0" class="grid"/>
+<path d="M480.0,735.0 Q571.4,706.7 640.0,640.0" class="road"/>
+<path d="M480.0,735.0 Q572.6,833.9 700.0,880.0" class="road"/>
+<path d="M700.0,880.0 Q698.8,752.8 640.0,640.0" class="road"/>
+<path d="M200.0,470.0 Q366.5,470.3 515.0,395.0" class="road"/>
+<path d="M200.0,470.0 Q288.4,322.0 300.0,150.0" class="road"/>
+<path d="M515.0,395.0 Q548.1,532.5 640.0,640.0" class="road"/>
+<path d="M815.0,640.0 Q727.5,619.0 640.0,640.0" class="road"/>
+<path d="M815.0,640.0 Q728.7,746.2 700.0,880.0" class="road"/>
+<path d="M300.0,150.0 Q378.1,298.3 515.0,395.0" class="road"/>
+<path d="M225.0,815.0 Q362.1,805.6 480.0,735.0" class="road"/>
+<path d="M225.0,815.0 Q253.9,639.5 200.0,470.0" class="road"/>
+<g transform="translate(520.0,560.0)"><path d="M0,-9 L2.6,-2.8 9,-2.8 3.8,1.2 5.8,8 0,4 -5.8,8 -3.8,1.2 -9,-2.8 -2.6,-2.8Z" class="star"/><text y="22" class="lab small">Spiegelsee</text></g>
+<g transform="translate(560.0,420.0)"><path d="M0,-9 L2.6,-2.8 9,-2.8 3.8,1.2 5.8,8 0,4 -5.8,8 -3.8,1.2 -9,-2.8 -2.6,-2.8Z" class="star"/><text y="22" class="lab small">Sturmgipfel</text></g>
+<g transform="translate(950.0,940.0)"><path d="M0,-9 L2.6,-2.8 9,-2.8 3.8,1.2 5.8,8 0,4 -5.8,8 -3.8,1.2 -9,-2.8 -2.6,-2.8Z" class="star"/><text y="22" class="lab small">Geheime Insel</text></g>
+<g transform="translate(540.0,790.0)"><path d="M-9,7 L-9,-1 A9,9 0 0 1 9,-1 L9,7 Z" class="dun"/><path d="M-4,7 L-4,1 A4,4 0 0 1 4,1 L4,7Z" fill="#111"/><text y="22" class="lab small dunl">Bienenhöhle</text></g>
+<g transform="translate(260.0,410.0)"><path d="M-9,7 L-9,-1 A9,9 0 0 1 9,-1 L9,7 Z" class="dun"/><path d="M-4,7 L-4,1 A4,4 0 0 1 4,1 L4,7Z" fill="#111"/><text y="22" class="lab small dunl">Wurzelruine</text></g>
+<g transform="translate(565.0,330.0)"><path d="M-9,7 L-9,-1 A9,9 0 0 1 9,-1 L9,7 Z" class="dun"/><path d="M-4,7 L-4,1 A4,4 0 0 1 4,1 L4,7Z" fill="#111"/><text y="22" class="lab small dunl">Alte Zwergenmine</text></g>
+<g transform="translate(880.0,720.0)"><path d="M-9,7 L-9,-1 A9,9 0 0 1 9,-1 L9,7 Z" class="dun"/><path d="M-4,7 L-4,1 A4,4 0 0 1 4,1 L4,7Z" fill="#111"/><text y="22" class="lab small dunl">Sonnengrab</text></g>
+<g transform="translate(400.0,110.0)"><path d="M-9,7 L-9,-1 A9,9 0 0 1 9,-1 L9,7 Z" class="dun"/><path d="M-4,7 L-4,1 A4,4 0 0 1 4,1 L4,7Z" fill="#111"/><text y="22" class="lab small dunl">Eisgrotte</text></g>
+<g transform="translate(160.0,860.0)"><path d="M-9,7 L-9,-1 A9,9 0 0 1 9,-1 L9,7 Z" class="dun"/><path d="M-4,7 L-4,1 A4,4 0 0 1 4,1 L4,7Z" fill="#111"/><text y="22" class="lab small dunl">Versunkener Tempel</text></g>
+<g transform="translate(820.0,170.0)"><path d="M-9,7 L-9,-1 A9,9 0 0 1 9,-1 L9,7 Z" class="dun"/><path d="M-4,7 L-4,1 A4,4 0 0 1 4,1 L4,7Z" fill="#111"/><text y="22" class="lab small dunl">Schattenturm</text></g>
+<g transform="translate(480.0,735.0)"><circle r="17" class="startring"/><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Lindenfeld</text><text y="30" class="lab folk">Grünmärker (Bauern) · START</text></g>
+<g transform="translate(700.0,880.0)"><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Möwenkap</text><text y="20" class="lab folk">Gezeitenvolk (Seefahrer)</text></g>
+<g transform="translate(200.0,470.0)"><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Sylvenheim</text><text y="20" class="lab folk">Waldvolk (Baumhäuser)</text></g>
+<g transform="translate(515.0,395.0)"><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Felsenhall</text><text y="20" class="lab folk">Bergvolk (Steinmetze)</text></g>
+<g transform="translate(815.0,640.0)"><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Oase Sahir</text><text y="20" class="lab folk">Sandvolk (Nomaden)</text></g>
+<g transform="translate(300.0,150.0)"><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Frostwacht</text><text y="20" class="lab folk">Nordvolk (Jäger)</text></g>
+<g transform="translate(225.0,815.0)"><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Moorwinkel</text><text y="20" class="lab folk">Moorvolk (Pfahlhäuser)</text></g>
+<g transform="translate(640.0,640.0)"><rect x="-8" y="-3" width="7" height="8" class="house"/><path d="M-9.5,-3 L-4.5,-8.5 0.5,-3Z" class="roof"/><rect x="1" y="-1" width="7" height="6" class="house"/><path d="M-0.5,-1 L4.5,-6 9.5,-1Z" class="roof"/>
+      <text y="-14" class="lab town">Kreuzweg</text><text y="20" class="lab folk">Händler-Rasthof</text></g></svg></div>
+<div class="legend"><h3>Gebiete</h3>
+<span class="sw" style="background:rgb(138,190,92)"></span>Wiesen und Felder<br><span class="sw" style="background:rgb(58,120,58)"></span>Wald<br><span class="sw" style="background:rgb(118,150,138)"></span>Nadelwald im Schnee<br><span class="sw" style="background:rgb(236,240,246)"></span>Schnee und Eis<br><span class="sw" style="background:rgb(182,186,110)"></span>Steppe<br><span class="sw" style="background:rgb(226,186,104)"></span>Wüste<br><span class="sw" style="background:rgb(96,108,78)"></span>Sumpf<br><span class="sw" style="background:rgb(134,118,100)"></span>Gebirge (Klippen)<br><span class="sw" style="background:rgb(104,70,120)"></span>Schattenland (Endgebiet)<br><span class="sw" style="background:rgb(226,208,150)"></span>Strand<br><span class="sw" style="background:rgb(72,132,178)"></span>Seen und Flüsse
+<h3>Zeichen</h3>
+<svg width="22" height="16"><rect x="2" y="5" width="7" height="8" fill="#f4ead0" stroke="#000"/><path d="M0.5,5 L5.5,-0.5 10.5,5Z" fill="#c4472e" stroke="#000"/><rect x="11" y="7" width="7" height="6" fill="#f4ead0" stroke="#000"/></svg> Dorf / Stadt (Volk)<br>
+<svg width="22" height="16"><path d="M2,15 L2,8 A8,8 0 0 1 18,8 L18,15 Z" fill="#6b5a4a" stroke="#000"/></svg> Dungeon<br>
+<svg width="22" height="18"><path d="M11,1 L13.6,7.2 20,7.2 14.8,11.2 16.8,18 11,14 5.2,18 7.2,11.2 2,7.2 8.4,7.2Z" fill="#ffe14a" stroke="#000"/></svg> Wahrzeichen / Geheimnis<br>
+<svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="#f3dfb4" stroke-width="3" stroke-dasharray="6 3"/></svg> Straße<br>
+<svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4"/></svg> Teilkarte (200 × 200 Felder)<br>
+<h3>Größe</h3>1000 × 1000 Felder<br>Ein Kästchen: ca. 50 s zu Fuß,<br>ca. 25 s rennend.<br>Ganz durchqueren (rennend):<br>ca. 2.2 Min. (Ost–West)
+</div></div></div></body></html>

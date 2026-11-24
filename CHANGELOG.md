@@ -1,0 +1,27 @@
+# Änderungen
+
+## v0.1 – Erste spielbare Fassung (24.11.2026)
+
+Die erste komplette Fassung: Man kann das Spiel vom Start bis zum Ende durchspielen.
+
+**Inhalt**
+- Nahtlose Welt mit 1000 × 1000 Feldern (5 × 5 Teilkarten, Plugin `WeltNahtlos`).
+- Acht Orte mit eigenem Volk und Stil, 65 Innenräume, acht Dungeons, Schiff zur Insel.
+- Hauptgeschichte:
+  - Die Älteste Berta schickt Jorin los.
+  - Sechs Siegel lassen sich in beliebiger Reihenfolge sammeln.
+  - Danach geht es in den Schattenturm zum Endgegner Morvak.
+- Fünf Gefährten, sichtbare Gegner, versteckte Truhen, Gedenksteine und Entdeckungsorte.
+- Dörfer gemütlich und verwinkelt, mit Gärten, Tieren und Funden. Jedes Wohnhaus bietet etwas: Aufgabe, Truhe, Hinweis, Heilen, Tausch, Geschichten oder Essen.
+
+**Vor dem Release gefunden und behoben (kompletter Testdurchlauf ohne Abkürzungen)**
+- **Schiff:** Die „Seeschwalbe“ lag ein Feld vom Steg entfernt und ließ sich nicht betreten. Ohne sie war die Gezeitengrotte (Meersiegel) unerreichbar und das Spiel nicht zu schaffen.
+- **Bienenhöhle:** Jorin hatte allein keine Chance, schon die ersten Gegner waren zu stark.
+  - Die Höhle hat jetzt passende Gegner für den Einstieg.
+  - Die Hornissenkönigin hat nur noch eine Wespe dabei.
+- **Erfahrung:** Gegner geben doppelt so viel Erfahrung wie vorher. Für den Endgegner muss man nicht mehr stundenlang trainieren.
+- **Neue Gefährten** steigen auf Jorins Stufe ein, statt weit darunter.
+- **Gift:** Der Giftstachel vergiftet seltener (30 statt 50 %).
+- **Königshonig:** Die Hornissenkönigin gab ihn doppelt. Jetzt gibt es ihn nur einmal.
+- **Gezeitengrotte:** Eine Truhe lag hinter Wasser und war nicht erreichbar. Wasserlachen in Dungeons schneiden jetzt nie mehr Bereiche ab.
+- **Tiere:** Hunde und Katzen versperrten schmale Gassen und Stege. Frei laufende Tiere bleiben jetzt an ihrem Platz, schauen sich um und hüpfen. Hühner und Pferde laufen weiter in ihren Gehegen herum.

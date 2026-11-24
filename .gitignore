@@ -1,0 +1,35 @@
+# Fertige Builds kommen als GitHub-Release, nicht ins Repository
+Builds/
+*.zip
+*.mp4
+*.webm
+
+# Interne Notizen und Arbeitsstände
+AUFTRAG.md
+Projekt/.mcp-backups/
+Projekt/save/
+Werkzeuge/build/.cache/
+
+# Kampfsystem-Entwurf einer anderen Sitzung (noch nicht freigegeben)
+Entwürfe/Kampfsystem/
+
+# Niemals hochladen: Claude-/Sitzungsdateien, Umgebungsvariablen, Schlüssel
+.claude/
+*.jsonl
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Werkzeug-Zwischenstände
+node_modules/
+cdp-profile/
+chrome-tmp*/
+*.log
+
+# Systemdateien
+Thumbs.db
+desktop.ini
+.DS_Store
