@@ -14,6 +14,14 @@ Die erste komplette Fassung: Man kann das Spiel vom Start bis zum Ende durchspie
 - Fünf Gefährten, sichtbare Gegner, versteckte Truhen, Gedenksteine und Entdeckungsorte.
 - Dörfer gemütlich und verwinkelt, mit Gärten, Tieren und Funden. Jedes Wohnhaus bietet etwas: Aufgabe, Truhe, Hinweis, Heilen, Tausch, Geschichten oder Essen.
 
+**Interaktive Karte (nachgereicht, 24.11.2026)**
+- `Open-World-RPG-Karte-v0.1.html`: Welt, Dörfer, Innenräume und Dungeons zum Anklicken.
+  - Gezeigt werden alle Figuren mit Dialogen, Truheninhalte, Läden mit Preisen, Aufgaben, Gegner mit Werten und Bosse.
+  - Mit Suche und Übersichtslisten.
+- Erzeugt aus den Spieldaten mit `Werkzeuge/karte/`. Geprüft wird zweifach:
+  - Vollständigkeit: alle 1230 Ereignisse
+  - Pixelvergleich mit dem laufenden Spiel
+
 **Vor dem Release gefunden und behoben (kompletter Testdurchlauf ohne Abkürzungen)**
 - **Schiff:** Die „Seeschwalbe“ lag ein Feld vom Steg entfernt und ließ sich nicht betreten. Ohne sie war die Gezeitengrotte (Meersiegel) unerreichbar und das Spiel nicht zu schaffen.
 - **Bienenhöhle:** Jorin hatte allein keine Chance, schon die ersten Gegner waren zu stark.

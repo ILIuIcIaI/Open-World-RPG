@@ -81,6 +81,22 @@ Stand: 23.11.2026, erste spielbare Fassung fertig, beide Builds getestet.
   | Eisgrotte | 17 |
   | Schattenturm | 19–20 |
 
+## Interaktive Karte (24.11.2026)
+- `Werkzeuge/karte/` erzeugt `Open-World-RPG-Karte-v0.1.html` (eine Datei, ca. 50 MB, läuft offline).
+- `extract.cjs` liest jede Karte und jedes Ereignis aus `Projekt/data` und übersetzt die Befehle in lesbaren Text:
+  - Dialoge, Bedingungen, Auswahl
+  - Geschenke, Läden, Kämpfe, Ortswechsel
+- `render_all.cjs` + `render_page.js` zeichnen die Bilder mit dem Tilemap-Code des RPG Maker (rpg_core.js) im stummen Headless-Chrome:
+  - Welt 8 px je Feld, Übersicht 2 px
+  - Orte und Innenräume 48 px
+  - Dungeons und Nahaufnahmen in der Wildnis 24 px
+  - Bilder liegen in `Builds/karte-cache/img`. Mit `--neu` alles neu zeichnen.
+- `assemble.cjs` baut die HTML aus `viewer.html`.
+- Prüfen:
+  - `verify.cjs`: Vollständigkeit
+  - `compare_game.cjs`: Pixelvergleich mit dem Spiel, Ergebnis vom 24.11.: 5 von 6 Stellen 100 % gleich, Möwenkap nur animiertes Wasser anders
+  - `test_karte.cjs`: Bedienung, ohne Fehler
+
 ## Offen / Ideen
 - Kampfsystem: Eine eigene Session entwirft ein Action-Kampfsystem (`Entwürfe/Kampfsystem/`). Bisher Standard-Rundenkampf.
 - Gebietsmusik (Stadt- und Gebietsmusik je Region) fehlt noch, überall Field1.

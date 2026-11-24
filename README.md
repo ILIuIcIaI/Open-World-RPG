@@ -13,6 +13,7 @@ Die fertigen Spiel-Dateien liegen unter **Releases**:
 - **Windows:** `Open-World-RPG-Windows-v0.1.zip` herunterladen, entpacken und `Game.exe` starten.
 - **Handy und Browser:** `Open-World-RPG-v0.1.html` herunterladen und öffnen. Es ist eine einzige Datei und läuft ohne Server und ohne Internet.
 - **Walkthrough-Video:** `Open-World-RPG-Walkthrough-v0.1.mp4` zeigt einen kompletten Durchlauf vom Start bis zum Ende, mit Ton.
+- **Interaktive Karte:** `Open-World-RPG-Karte-v0.1.html` herunterladen und im Browser öffnen. Sie zeigt alles, was im Spiel steckt (siehe unten).
 
 Steuerung am PC: Pfeiltasten zum Laufen, Umschalt zum Rennen, Enter oder Leertaste zum Sprechen und Untersuchen, Esc für das Menü.
 
@@ -44,6 +45,20 @@ Steuerung am PC: Pfeiltasten zum Laufen, Umschalt zum Rennen, Enter oder Leertas
   - Lager mit Reisenden, Steinkreise und alte Gräber
 - **Weltkarte als Gegenstand:** Sie zeigt, wo man gerade steht.
 
+## Interaktive Karte
+
+Die Karte ist eine einzige HTML-Datei und läuft ohne Internet, am PC und auf dem Handy. Sie wird direkt aus den Spieldaten erzeugt. Darin stecken alle 1230 Ereignisse des Spiels, ohne Ausnahme.
+
+- **Welt:** Man sieht die ganze Welt von oben und kann in die Dörfer hineinzoomen. Die Dörfer sind in Originalgröße gezeichnet.
+- **Häuser:** Ein Klick auf ein Haus zeigt, was es bietet. „Hineingehen“ öffnet den Innenraum mit allen Bewohnern.
+- **Figuren und Truhen:** Ein Klick zeigt die Dialoge, Bedingungen und Auswahlmöglichkeiten. Dazu kommen Geschenke, Truheninhalte, Ladenangebote mit Preisen und Aufgaben mit Belohnung.
+- **Dungeons:** Jeder Dungeon lässt sich wie ein Innenraum ansehen, mit Truhen, Heilkristall, Gegnergruppen und Boss samt Werten und Beute.
+- **Übersichten:** Es gibt Listen für Orte, Dungeons, Geheimnisse (versteckte Truhen, Gedenksteine, Reisende, Funde), Läden, Aufgaben und Gegner.
+- **Suche:** Sie findet Orte, Figuren, Gegenstände und jeden Satz aus den Dialogen.
+- **Gegenstände:** Ein Klick auf einen Gegenstand zeigt seine Werte und wo man ihn bekommt.
+
+Die Bilder zeichnet der Kartencode des RPG Maker selbst. Ein Vergleich mit Bildschirmfotos aus dem laufenden Spiel ergibt gleiche Pixel. Nur animiertes Wasser weicht ab.
+
 ## Bilder
 
 | Lindenfeld | Möwenkap | Moorwinkel |
@@ -61,6 +76,7 @@ Alle acht Orte im Überblick:
 | `Projekt/` | Das RPG-Maker-MV-Projekt. Im RPG Maker über *Datei → Projekt öffnen* die Datei `Projekt/Game.rpgproject` öffnen. |
 | `Werkzeuge/world/` | Node.js-Skripte, die Datenbank, Welt, Orte, Innenräume und Dungeons erzeugen, dazu Prüf- und Testskripte. |
 | `Werkzeuge/build/` | Erzeugt die Handy-HTML und die Windows-Version. |
+| `Werkzeuge/karte/` | Erzeugt die interaktive Karte aus den Spieldaten und prüft sie. |
 | `Entwürfe/` | Weltkarten-Entwürfe und Übersichtsbilder der Orte. |
 | `STAND.md` | Entscheidungen, Aufbau und offene Ideen. |
 | `MESSUNG.md` | Messwerte zur nahtlosen Welt (Ladezeit, Wechsel der Teilkarten). |
@@ -94,6 +110,16 @@ Kompletter Testdurchlauf (stumm, ohne Aufnahme, vierfache Geschwindigkeit):
 ```
 cd Werkzeuge/world
 node walkthrough.cjs ../../Builds/Open-World-RPG.html - --test
+```
+
+Interaktive Karte (stumm im Headless-Chrome gezeichnet):
+
+```
+cd Werkzeuge/karte
+node render_all.cjs      # alle Kartenbilder (WebP) nach Builds/karte-cache
+node assemble.cjs ../../Builds/Open-World-RPG-Karte.html
+node verify.cjs          # Prüfung: jedes Ereignis, jedes Ziel, jedes Bild ist da
+node compare_game.cjs    # Vergleich mit Bildschirmfotos aus dem echten Spiel
 ```
 
 Grafik und Musik stammen aus dem RPG Maker MV (RTP).

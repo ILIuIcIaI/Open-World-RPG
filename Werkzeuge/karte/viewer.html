@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Open-World-RPG Karte</title>
+<style>
+:root {
+  --bg: #f4f1ea; --panel: #fffdf8; --ink: #23201b; --muted: #6d665b; --line: #e2dccf; --accent: #2f6f4f; --accent-ink: #fff;
+  --chip: #efe9dc; --chip-on: #2f6f4f; --give: #23733f; --take: #b23a2a; --cond: #7a4fa0; --name: #8a5a00; --hl: #1f6aa5;
+  --map-bg: #1d2329; --shadow: 0 2px 14px rgba(0,0,0,.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16191d; --panel: #1f2328; --ink: #ebe7df; --muted: #a39d92; --line: #343a42; --accent: #5fb487; --accent-ink: #10160f;
+    --chip: #2a3037; --chip-on: #5fb487; --give: #6fd08f; --take: #ff8a78; --cond: #c7a2ee; --name: #f2c35b; --hl: #7cc0ff;
+    --map-bg: #0d1013; --shadow: 0 2px 14px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16191d; --panel: #1f2328; --ink: #ebe7df; --muted: #a39d92; --line: #343a42; --accent: #5fb487; --accent-ink: #10160f;
+  --chip: #2a3037; --chip-on: #5fb487; --give: #6fd08f; --take: #ff8a78; --cond: #c7a2ee; --name: #f2c35b; --hl: #7cc0ff;
+  --map-bg: #0d1013; --shadow: 0 2px 14px rgba(0,0,0,.5);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+button { font: inherit; color: inherit; }
+#app { display: grid; grid-template-columns: 1fr 400px; grid-template-rows: auto 1fr; height: 100%; }
+header { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
+header h1 { font-size: 15px; margin: 0; white-space: nowrap; }
+#crumbs { display: flex; gap: 4px; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; color: var(--muted); }
+#crumbs a { color: var(--hl); cursor: pointer; text-decoration: none; }
+#crumbs a:hover { text-decoration: underline; }
+#search { margin-left: auto; width: 260px; max-width: 40vw; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+#theme { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+#mapwrap { position: relative; background: var(--map-bg); overflow: hidden; touch-action: none; min-height: 0; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+#map.drag { cursor: grabbing; }
+#tip { position: absolute; pointer-events: none; background: rgba(15,18,22,.92); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 13px; display: none; white-space: nowrap; z-index: 3; }
+#zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+#zoom button { width: 38px; height: 38px; border-radius: 10px; border: 0; background: var(--panel); box-shadow: var(--shadow); font-size: 20px; cursor: pointer; }
+#coords { position: absolute; left: 12px; bottom: 12px; background: rgba(15,18,22,.75); color: #e8e4dc; padding: 3px 8px; border-radius: 6px; font-size: 12px; z-index: 2; }
+#layers { position: absolute; left: 12px; top: 12px; right: 60px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; pointer-events: none; }
+#layers button { pointer-events: auto; border: 0; border-radius: 999px; padding: 4px 10px; background: rgba(255,253,248,.92); color: #23201b; box-shadow: 0 1px 6px rgba(0,0,0,.25); cursor: pointer; font-size: 12.5px; }
+#layers button.off { opacity: .55; text-decoration: line-through; }
+aside { border-left: 1px solid var(--line); background: var(--panel); overflow: auto; min-height: 0; }
+#panel { padding: 14px 16px 40px; }
+#panel h2 { font-size: 18px; margin: 0 0 4px; }
+#panel h3 { font-size: 14px; margin: 18px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); margin-right: 4px; }
+.where { color: var(--muted); font-size: 13px; }
+.crop { width: 100%; border-radius: 8px; margin: 10px 0 4px; display: block; image-rendering: pixelated; background: #000; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.btn { display: inline-block; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; margin: 6px 6px 0 0; font-weight: 600; }
+.btn.ghost { background: var(--chip); color: var(--ink); font-weight: 500; }
+a.ref { color: var(--hl); cursor: pointer; text-decoration: underline dotted; }
+.page { border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; overflow: hidden; }
+.page > .ph { padding: 6px 10px; background: var(--chip); font-size: 12.5px; color: var(--muted); }
+.page > .ph b { color: var(--ink); }
+.page > .pb { padding: 6px 10px 8px; }
+.ln { margin: 3px 0; }
+.ln.msg { background: var(--bg); border-radius: 8px; padding: 5px 9px; }
+.ln.msg .who { color: var(--name); font-weight: 700; font-size: 12.5px; }
+.ln.give { color: var(--give); font-weight: 600; }
+.ln.take { color: var(--take); font-weight: 600; }
+.ln.if, .ln.when, .ln.else { color: var(--cond); font-weight: 600; font-size: 13px; }
+.ln.choice { font-size: 13px; }
+.ln.flag, .ln.sound, .ln.fx, .ln.move, .ln.flow, .ln.script, .ln.note { color: var(--muted); font-size: 12px; }
+.ln.go, .ln.act, .ln.battle, .ln.shop { font-size: 13px; }
+body:not(.tech) .ln.sound, body:not(.tech) .ln.fx, body:not(.tech) .ln.move, body:not(.tech) .ln.flag, body:not(.tech) .ln.script, body:not(.tech) .ln.note { display: none; }
+.c3 { color: var(--give); font-weight: 600; } .c6 { color: var(--name); font-weight: 600; } .c2 { color: var(--take); font-weight: 600; } .c1, .c4 { color: var(--hl); font-weight: 600; }
+table.goods { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0; }
+table.goods td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
+table.goods td:last-child { text-align: right; white-space: nowrap; color: var(--muted); }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { padding: 6px 8px; border-radius: 8px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
+.list li:hover { background: var(--chip); }
+.list li .ic { width: 20px; text-align: center; flex: none; }
+.list li .sub { color: var(--muted); font-size: 12.5px; }
+.list li > div { min-width: 0; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 8px 0; background: var(--bg); }
+.card .t { font-weight: 700; }
+.small { font-size: 12.5px; color: var(--muted); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.tabs button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; }
+.tabs button.on { background: var(--chip-on); color: var(--accent-ink); border-color: transparent; }
+label.tech { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 10px; cursor: pointer; }
+.enemy-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; font-size: 12px; margin-top: 4px; }
+.enemy-stats span { color: var(--muted); }
+#sheetbar { display: none; }
+@media (max-width: 820px) {
+  #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+  header { flex-wrap: wrap; gap: 6px 10px; padding: 8px 16px; }
+  header h1 { font-size: 14px; }
+  #search { order: 3; width: 100%; max-width: none; margin-left: 0; }
+  #theme { margin-left: auto; }
+  #crumbs { order: 2; width: 100%; }
+  aside { border-left: 0; border-top: 1px solid var(--line); height: 46vh; transition: height .2s; }
+  body.sheet-min aside { height: 44px; overflow: hidden; }
+  #sheetbar { display: flex; justify-content: center; padding: 6px 0 0; cursor: pointer; position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  #sheetbar span { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+  #panel { padding: 8px 16px 40px; }
+  #layers { right: 12px; flex-wrap: nowrap; overflow-x: auto; pointer-events: auto; scrollbar-width: none; padding-bottom: 4px; }
+  #layers button { flex: none; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Open-World-RPG · Karte</h1>
+    <nav id="crumbs"></nav>
+    <input id="search" type="search" placeholder="Suchen: Ort, Figur, Gegenstand, Text …" autocomplete="off">
+    <button id="theme" title="Hell/Dunkel">◐</button>
+  </header>
+  <div id="mapwrap">
+    <canvas id="map"></canvas>
+    <div id="layers"></div>
+    <div id="tip"></div>
+    <div id="coords"></div>
+    <div id="zoom"><button id="zin" title="Hineinzoomen">+</button><button id="zout" title="Herauszoomen">−</button><button id="zfit" title="Ganze Karte">⤢</button></div>
+  </div>
+  <aside><div id="sheetbar"><span></span></div><div id="panel"></div></aside>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const IMG = /*__IMG__*/null;
+</script>
+<script>
+(function () {
+'use strict';
+const D = DATA, db = D.db;
+const W = D.world.w, H = D.world.h, CHUNK = D.world.K;
+const PX = { world: 8, overview: 2, town: 48, crop: 24, interior: 48, dungeon: 24 };
+const $ = s => document.querySelector(s);
+const cv = $('#map'), ctx = cv.getContext('2d');
+const panel = $('#panel');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- Arten von Ereignissen ----------
+const KIND = {
+  door:     { ic: '🏠', l: 'Haus / Tür', c: '#a0662c', layer: 'houses' },
+  exit:     { ic: '🚪', l: 'Ausgang', c: '#777', layer: 'houses' },
+  dungeon:  { ic: '🕳️', l: 'Dungeon-Eingang', c: '#6a3fa0', layer: 'dungeons' },
+  chest:    { ic: '💰', l: 'Truhe', c: '#d29b00', layer: 'chests' },
+  crystal:  { ic: '💎', l: 'Heilkristall', c: '#2a9bd1', layer: 'people' },
+  boss:     { ic: '👑', l: 'Boss', c: '#c0262d', layer: 'dungeons' },
+  enemy:    { ic: '⚔️', l: 'Gegner', c: '#d0453c', layer: 'enemies' },
+  stone:    { ic: '📜', l: 'Gedenkstein', c: '#7d7d7d', layer: 'lore' },
+  grave:    { ic: '⚰️', l: 'Gräber', c: '#7d7d7d', layer: 'lore' },
+  sign:     { ic: '🧭', l: 'Wegweiser', c: '#8a6a3a', layer: 'lore' },
+  traveler: { ic: '🎒', l: 'Reisender', c: '#3d7f5a', layer: 'people' },
+  npc:      { ic: '💬', l: 'Bewohner', c: '#3d7f5a', layer: 'people' },
+  shop:     { ic: '🛒', l: 'Laden', c: '#2f6fae', layer: 'people' },
+  inn:      { ic: '🛏️', l: 'Gasthaus', c: '#2f6fae', layer: 'people' },
+  healer:   { ic: '➕', l: 'Heilen', c: '#2f9e6a', layer: 'people' },
+  quest:    { ic: '❗', l: 'Aufgabe', c: '#e07b00', layer: 'people' },
+  recruit:  { ic: '⭐', l: 'Gefährte', c: '#e0a800', layer: 'people' },
+  ship:     { ic: '⛵', l: 'Schiff', c: '#2f6fae', layer: 'people' },
+  find:     { ic: '🔍', l: 'Fund', c: '#b0782c', layer: 'finds' },
+  animal:   { ic: '🐾', l: 'Tier', c: '#8f6b4a', layer: 'animals' },
+  auto:     { ic: '✨', l: 'Ereignis', c: '#888', layer: 'people' },
+  object:   { ic: '▫️', l: 'Objekt', c: '#888', layer: 'people' },
+};
+const LAYERS = [
+  ['houses', '🏠 Häuser'], ['people', '💬 Figuren & Läden'], ['chests', '💰 Truhen'], ['lore', '📜 Steine & Schilder'],
+  ['dungeons', '🕳️ Dungeons'], ['finds', '🔍 Funde'], ['animals', '🐾 Tiere'], ['enemies', '⚔️ Gegner'],
+];
+const layerOn = { houses: true, people: true, chests: true, lore: true, dungeons: true, finds: true, animals: false, enemies: false };
+function kindLabel(e, inWorld) {
+  if (e.k === 'chest' && inWorld && !e.town) return 'Versteckte Truhe';
+  return KIND[e.k].l;
+}
+
+// ---------- Bilder ----------
+const imgs = {};
+function img(name) {
+  if (!IMG[name]) return null;
+  let o = imgs[name];
+  if (!o) {
+    o = imgs[name] = new Image();
+    o.onload = () => { o.ready = true; draw(); };
+    o.src = 'data:image/webp;base64,' + IMG[name];
+  }
+  return o.ready ? o : null;
+}
+const townImg = t => 'town_' + t.name.replace(/[^A-Za-z]/g, '');
+
+// ---------- Ansicht ----------
+let view = { map: 0, x: W / 2, y: H / 2, z: 1 };   // x/y = Mittelpunkt in Feldern, z = Pixel je Feld
+let sel = null;   // ausgewaehltes Ereignis {map, e}
+let hover = null;
+const dpr = () => window.devicePixelRatio || 1;
+const curMap = () => view.map ? D.maps[view.map] : null;
+const bounds = () => view.map ? { w: curMap().w, h: curMap().h } : { w: W, h: H };
+const events = () => view.map ? curMap().events : D.worldEvents;
+function fit() {
+  const b = bounds(), r = cv.getBoundingClientRect();
+  view.z = Math.min(r.width / b.w, r.height / b.h) * 0.96;
+  view.x = b.w / 2; view.y = b.h / 2;
+}
+const zMin = () => { const b = bounds(), r = cv.getBoundingClientRect(); return Math.min(r.width / b.w, r.height / b.h) * 0.5; };
+const zMax = () => view.map ? 96 : 64;
+function clampView() {
+  view.z = Math.max(zMin(), Math.min(zMax(), view.z));
+  const b = bounds();
+  view.x = Math.max(0, Math.min(b.w, view.x)); view.y = Math.max(0, Math.min(b.h, view.y));
+}
+function toScreen(x, y) { const r = cv.getBoundingClientRect(); return [(x - view.x) * view.z + r.width / 2, (y - view.y) * view.z + r.height / 2]; }
+function toWorld(sx, sy) { const r = cv.getBoundingClientRect(); return [(sx - r.width / 2) / view.z + view.x, (sy - r.height / 2) / view.z + view.y]; }
+
+function resize() {
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.round(r.width * dpr()); cv.height = Math.round(r.height * dpr());
+  draw();
+}
+
+function drawImageTiles(im, ox, oy, tilesW, tilesH, nativePx) {
+  const [sx, sy] = toScreen(ox, oy);
+  ctx.imageSmoothingEnabled = view.z < nativePx * 1.5;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(im, sx, sy, tilesW * view.z, tilesH * view.z);
+}
+
+let raf = 0;
+function draw() { if (!raf) raf = requestAnimationFrame(paint); }
+function paint() {
+  raf = 0;
+  const r = cv.getBoundingClientRect();
+  ctx.setTransform(dpr(), 0, 0, dpr(), 0, 0);
+  ctx.clearRect(0, 0, r.width, r.height);
+  const [x0, y0] = toWorld(0, 0), [x1, y1] = toWorld(r.width, r.height);
+  if (!view.map) {
+    const ov = img('overview');
+    if (view.z <= 2.5 || !ov) { if (ov) drawImageTiles(ov, 0, 0, W, H, PX.overview); }
+    if (view.z > 2.5 || !ov) {
+      if (ov) drawImageTiles(ov, 0, 0, W, H, PX.overview);
+      for (let i = 0; i < 25; i++) {
+        const cx = (i % 5) * CHUNK, cy = Math.floor(i / 5) * CHUNK;
+        if (cx > x1 || cy > y1 || cx + CHUNK < x0 || cy + CHUNK < y0) continue;
+        const im = img('w' + i); if (im) drawImageTiles(im, cx, cy, CHUNK, CHUNK, PX.world);
+      }
+    }
+    if (view.z >= 9) for (const t of D.towns) {
+      const b = t.box; if (b.x > x1 || b.y > y1 || b.x + b.w < x0 || b.y + b.h < y0) continue;
+      const im = img(townImg(t)); if (im) drawImageTiles(im, b.x, b.y, b.w, b.h, PX.town);
+    }
+    if (view.z >= 14) for (const e of D.worldEvents) {
+      if (e.town || e.k === 'enemy' || e.k === 'animal') continue;
+      if (e.x < x0 - 8 || e.x > x1 + 8 || e.y < y0 - 6 || e.y > y1 + 6) continue;
+      const c = cropOrigin(e), im = img(`crop_${e.x}_${e.y}`);
+      if (im) drawImageTiles(im, c.x, c.y, im.naturalWidth / PX.crop, im.naturalHeight / PX.crop, PX.crop);
+    }
+  } else {
+    const m = curMap(), im = img('map' + m.id);
+    if (im) drawImageTiles(im, 0, 0, m.w, m.h, m.kind === 'dungeon' ? PX.dungeon : PX.interior);
+  }
+  drawMarkers(x0, y0, x1, y1);
+  if (!view.map) drawTownLabels();
+  $('#coords').textContent = (view.map ? curMap().name + ' · ' : 'Welt · ') + `Feld ${Math.floor(view.x)}, ${Math.floor(view.y)}`;
+}
+const cropOrigin = e => ({ x: Math.max(0, e.x - 7), y: Math.max(0, e.y - 5) });
+
+function markerVisible(e) {
+  if (!layerOn[KIND[e.k].layer]) return false;
+  if (view.map) return true;
+  const z = view.z;
+  if (e.k === 'dungeon') return true;
+  if (e.town) return z >= 7;
+  if (e.k === 'enemy') return z >= 3;
+  return z >= 1.2;
+}
+function markerSize(e) {
+  if (view.map) return Math.max(16, Math.min(30, view.z * 0.55));
+  const z = view.z;
+  if (e.k === 'dungeon') return Math.max(18, Math.min(30, z * 2.2));
+  if (z < 3) return 8;
+  return Math.max(12, Math.min(28, z * 0.9));
+}
+const visibleMarkers = [];
+function drawMarkers(x0, y0, x1, y1) {
+  visibleMarkers.length = 0;
+  const list = events();
+  for (const e of list) {
+    if (e.x < x0 - 2 || e.x > x1 + 2 || e.y < y0 - 2 || e.y > y1 + 2) continue;
+    if (!markerVisible(e)) continue;
+    let [sx, sy] = toScreen(e.x + 0.5, e.y + 0.5), s = markerSize(e);
+    // Nah dran: Symbol als kleines Abzeichen oben rechts, damit die Figur sichtbar bleibt
+    if (view.z >= 24 && e.k !== 'exit' && e.k !== 'door' && e.k !== 'dungeon') { s = Math.min(s, 22); sx += view.z * 0.42; sy -= view.z * 0.55; }
+    const [bx, by] = toScreen(e.x + 0.5, e.y + 1);
+    visibleMarkers.push({ e, sx, sy, s, bx, by: Math.max(by, sy + s / 2) });
+  }
+  // Gegner zuerst, damit wichtigere Symbole oben liegen
+  visibleMarkers.sort((a, b) => (a.e.k === 'enemy') - (b.e.k === 'enemy') || (a.e.k === 'animal') - (b.e.k === 'animal')).reverse();
+  for (const m of visibleMarkers) {
+    const k = KIND[m.e.k], isSel = sel && sel.e === m.e, isHover = hover && hover.e === m.e;
+    ctx.beginPath(); ctx.arc(m.sx, m.sy, m.s / 2 + (isSel ? 3 : 0), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,253,248,.94)'; ctx.fill();
+    ctx.lineWidth = isSel ? 3.5 : isHover ? 3 : 2; ctx.strokeStyle = isSel ? '#1f6aa5' : k.c; ctx.stroke();
+    if (m.s >= 12) {
+      ctx.font = `${Math.round(m.s * 0.62)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(k.ic, m.sx, m.sy + 1);
+    } else { ctx.beginPath(); ctx.arc(m.sx, m.sy, m.s / 2 - 2, 0, Math.PI * 2); ctx.fillStyle = k.c; ctx.fill(); }
+  }
+  visibleMarkers.reverse();
+  // Namen von Dungeons und (nah) Haeusern
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (const m of visibleMarkers) {
+    const e = m.e;
+    let label = null;
+    if (e.k === 'dungeon') label = D.maps[e.to.map]?.name;
+    else if (e.k === 'door' && view.z >= 20) label = D.maps[e.to.map]?.name;
+    else if (view.map && ['npc', 'shop', 'inn', 'healer', 'quest', 'recruit', 'boss', 'traveler'].includes(e.k) && view.z >= 24) label = titleOf(e);
+    if (!label) continue;
+    ctx.font = '600 12px system-ui, sans-serif';
+    const w = ctx.measureText(label).width + 10, y = m.by + 2, lx = view.z >= 24 ? m.bx : m.sx;
+    ctx.fillStyle = 'rgba(15,18,22,.78)'; roundRect(lx - w / 2, y, w, 17, 5); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(label, lx, y + 2);
+  }
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function drawTownLabels() {
+  const townLabels = [];
+  for (const t of D.towns) {
+    const [sx, sy] = toScreen(t.box.x + t.box.w / 2, t.box.y + (view.z >= 7 ? -1 : t.box.h / 2));
+    const fs = view.z >= 7 ? 15 : 13;
+    ctx.font = `700 ${fs}px system-ui, sans-serif`;
+    const w = ctx.measureText(t.name).width + 16;
+    ctx.fillStyle = 'rgba(255,253,248,.95)'; roundRect(sx - w / 2, sy - 12, w, 24, 12); ctx.fill();
+    ctx.strokeStyle = '#2f6f4f'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#23201b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t.name, sx, sy + 1);
+    townLabels.push({ t, x: sx - w / 2, y: sy - 12, w, h: 24 });
+  }
+  drawTownLabels.hits = townLabels;
+  // Startpunkt
+  const [sx, sy] = toScreen(D.start.x + 0.5, D.start.y + 0.5);
+  if (view.z >= 4) { ctx.font = '600 11px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText('Start', sx, sy - 14); ctx.fillText('Start', sx, sy - 14); }
+}
+
+// ---------- Bedienung ----------
+const ptrs = new Map(); let dragMoved = false, pinch0 = null;
+cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); dragMoved = false; if (ptrs.size === 2) pinch0 = pinchState(); cv.classList.add('drag'); });
+cv.addEventListener('pointermove', ev => {
+  const r = cv.getBoundingClientRect();
+  if (!ptrs.has(ev.pointerId)) { updateHover(ev.clientX - r.left, ev.clientY - r.top); return; }
+  const p = ptrs.get(ev.pointerId), dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+  p.x = ev.clientX; p.y = ev.clientY;
+  if (ptrs.size === 1) {
+    if (Math.abs(dx) + Math.abs(dy) > 0) { if (!dragMoved && Math.hypot(ev.clientX - (p.sx ?? (p.sx = ev.clientX - dx)), 0) < 0) {} }
+    view.x -= dx / view.z; view.y -= dy / view.z;
+    if (Math.abs(dx) + Math.abs(dy) > 1) dragMoved = true;
+  } else if (ptrs.size === 2 && pinch0) {
+    const s = pinchState();
+    const f = s.d / pinch0.d;
+    const [wx, wy] = pinch0.w;
+    view.z = Math.max(zMin(), Math.min(zMax(), pinch0.z * f));
+    // Mittelpunkt der Finger bleibt auf demselben Kartenpunkt
+    view.x = wx - (s.cx - r.width / 2) / view.z; view.y = wy - (s.cy - r.height / 2) / view.z;
+    dragMoved = true;
+  }
+  clampView(); draw();
+});
+function pinchState() {
+  const r = cv.getBoundingClientRect(), [a, b] = [...ptrs.values()];
+  const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+  return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx, cy, z: view.z, w: toWorld(cx, cy) };
+}
+function endPtr(ev) {
+  const r = cv.getBoundingClientRect();
+  if (ptrs.size === 1 && !dragMoved) click(ev.clientX - r.left, ev.clientY - r.top);
+  ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch0 = null;
+  if (!ptrs.size) cv.classList.remove('drag');
+}
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', ev => { ptrs.delete(ev.pointerId); pinch0 = null; cv.classList.remove('drag'); });
+cv.addEventListener('pointerleave', () => { hover = null; $('#tip').style.display = 'none'; draw(); });
+cv.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  zoomAt(mx, my, Math.exp(-ev.deltaY * 0.0018));
+}, { passive: false });
+function zoomAt(mx, my, f) {
+  const [wx, wy] = toWorld(mx, my);
+  view.z = Math.max(zMin(), Math.min(zMax(), view.z * f));
+  const r = cv.getBoundingClientRect();
+  view.x = wx - (mx - r.width / 2) / view.z; view.y = wy - (my - r.height / 2) / view.z;
+  clampView(); draw();
+}
+$('#zin').onclick = () => { const r = cv.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.6); };
+$('#zout').onclick = () => { const r = cv.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.6); };
+$('#zfit').onclick = () => { fit(); draw(); };
+
+function hit(mx, my) {
+  let best = null, bd = 1e9;
+  for (const m of visibleMarkers) { const d = Math.hypot(m.sx - mx, m.sy - my); if (d <= Math.max(10, m.s / 2 + 3) && d < bd) { bd = d; best = m; } }
+  return best;
+}
+function townHit(mx, my) { return !view.map && (drawTownLabels.hits || []).find(h => mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h); }
+function updateHover(mx, my) {
+  const m = hit(mx, my), t = !m && townHit(mx, my), tip = $('#tip');
+  const nh = m ? { e: m.e } : null;
+  if ((nh && nh.e) !== (hover && hover.e)) { hover = nh; draw(); }
+  if (m || t) {
+    tip.textContent = m ? `${KIND[m.e.k].ic} ${titleOf(m.e)}` : `${t.t.name} – Ort ansehen`;
+    tip.style.display = 'block'; tip.style.left = (mx + 14) + 'px'; tip.style.top = (my + 10) + 'px';
+    cv.style.cursor = 'pointer';
+  } else { tip.style.display = 'none'; cv.style.cursor = ''; }
+}
+function click(mx, my) {
+  const m = hit(mx, my);
+  if (m) { select(view.map, m.e); return; }
+  const t = townHit(mx, my);
+  if (t) { showTown(t.t); flyTo(t.t.box.x + t.t.box.w / 2, t.t.box.y + t.t.box.h / 2, Math.max(view.z, 16)); return; }
+}
+function flyTo(x, y, z) { view.x = x; view.y = y; if (z) view.z = z; clampView(); draw(); }
+
+// ---------- Texte ----------
+const actorName = n => db.actors[n]?.n || ('Figur ' + n);
+function fmtText(s) {
+  let h = esc(s)
+    .replace(/\\\\/g, '\u0001')
+    .replace(/\\N\[(\d+)\]/gi, (_, n) => esc(actorName(+n)))
+    .replace(/\\P\[(\d+)\]/gi, (_, n) => 'Gruppenmitglied ' + n)
+    .replace(/\\V\[(\d+)\]/gi, (_, n) => `[${esc(db.variables[n] || 'Variable ' + n)}]`)
+    .replace(/\\G/g, 'Gold')
+    .replace(/\\I\[\d+\]/gi, '')
+    .replace(/\\[{}!.|^<>$]/g, '');
+  let open = 0;
+  h = h.replace(/\\C\[(\d+)\]/gi, (_, n) => { const close = '</span>'.repeat(open); open = n === '0' ? 0 : 1; return close + (n === '0' ? '' : `<span class="c${n}">`); });
+  return h + '</span>'.repeat(open).replace(/\u0001/g, '\\');
+}
+function refHtml(r) { return `<a class="ref" data-ref="${r.r}">${esc(r.n)}</a>`; }
+function partHtml(o) { return typeof o === 'string' ? esc(o) : esc(o.txt || '') + (o.ref ? refHtml(o.ref) : ''); }
+function goodsList(list) {
+  return '<table class="goods">' + list.map(g => `<tr><td>${refHtml(g)}</td><td>${g.price != null ? g.price + ' G' : ''}</td></tr>`).join('') + '</table>';
+}
+function troopHtml(id) {
+  const t = db.t[id]; if (!t) return 'Trupp ' + id;
+  const cnt = {}; t.m.forEach(m => cnt[m] = (cnt[m] || 0) + 1);
+  return Object.entries(cnt).map(([eid, n]) => `${n}× <a class="ref" data-ref="e${eid}">${esc(db.e[eid]?.n || '?')}</a>`).join(', ');
+}
+function lineHtml([ind, t, v]) {
+  const pad = `style="margin-left:${ind * 14}px"`;
+  switch (t) {
+    case 'msg': return `<div class="ln msg" ${pad}>${v.who ? `<div class="who">${fmtText(v.who)}</div>` : ''}${v.lines.map(fmtText).join('<br>') || '<i class="small">(leere Nachricht)</i>'}</div>`;
+    case 'choice': return `<div class="ln choice" ${pad}>Auswahl: ${v.map(c => '„' + esc(c) + '“').join(' · ')}</div>`;
+    case 'when': return `<div class="ln when" ${pad}>${esc(v)}:</div>`;
+    case 'if': return `<div class="ln if" ${pad}>Wenn ${partHtml(v)}:</div>`;
+    case 'else': return `<div class="ln else" ${pad}>Sonst:</div>`;
+    case 'give': return `<div class="ln give" ${pad}>＋ ${partHtml(v)}</div>`;
+    case 'take': return `<div class="ln take" ${pad}>− ${partHtml(v)}</div>`;
+    case 'go': return `<div class="ln go" ${pad}>➜ ${v.to ? `<a class="ref" data-go='${JSON.stringify(v.to)}'>${esc(v.txt)}</a>` : esc(v.txt)}</div>`;
+    case 'battle': return `<div class="ln battle" ${pad}>⚔️ Kampf: ${v.t ? troopHtml(v.t.id) : '?'}${v.esc ? ' · Flucht möglich' : ''}${v.lose ? ' · Niederlage erlaubt' : ''}</div>`;
+    case 'shop': return `<div class="ln shop" ${pad}>🛒 Laden${v.buyOnly ? ' (nur kaufen)' : ''}:${goodsList(v.goods)}</div>`;
+    case 'act': return `<div class="ln act" ${pad}>• ${typeof v === 'string' ? esc(v) : v.to ? `<a class="ref" data-go='${JSON.stringify(v.to)}'>${esc(v.txt)}</a>` : esc(v.txt)}</div>`;
+    case 'script': return `<div class="ln script" ${pad}><code>${esc(v)}</code></div>`;
+    default: return `<div class="ln ${t}" ${pad}>${esc(v)}</div>`;
+  }
+}
+function pagesHtml(e) {
+  return e.pages.map((p, i) => {
+    const cond = p.cond.length ? 'Nur wenn: ' + p.cond.map(esc).join(' und ') : 'Ohne Bedingung';
+    const body = p.lines.length ? p.lines.map(lineHtml).join('') : '<div class="small">(tut nichts)</div>';
+    return `<div class="page"><div class="ph"><b>Seite ${i + 1}</b> · ${esc(p.trig)} · ${cond}${i === e.start ? ' · <b>aktiv beim Spielstart</b>' : ''}</div><div class="pb">${body}</div></div>`;
+  }).join('');
+}
+function titleOf(e) {
+  if (e.k === 'door' || e.k === 'dungeon') return D.maps[e.to.map]?.name || e.n;
+  if (e.k === 'exit') return 'Ausgang';
+  if (e.k === 'boss' && e.battles) { const ms = (db.t[e.battles[0]]?.m || []).map(id => db.e[id]).filter(Boolean); if (ms.length) return ms.sort((a, b) => b.par[0] - a.par[0])[0].n + ' (Boss)'; }
+  return e.who && e.who.length && !/^(Truhe|Gegner|Fund|Tier|Schild|Gräber|Gedenkstein)/.test(e.n) ? e.who[0] : e.n.replace(/\s*Boss$/, ' – Boss');
+}
+function whereText(map, e) {
+  if (!map) return `Welt, Feld ${e.x}, ${e.y}${e.town ? ' · ' + e.town : ''}`;
+  const m = D.maps[map];
+  return `${m.full}, Feld ${e.x}, ${e.y}`;
+}
+
+// Nahaufnahme aus dem passenden Bild schneiden
+function cropHtml(map, e) {
+  return `<canvas class="crop" data-crop='${JSON.stringify({ map, id: e.id, x: e.x, y: e.y })}'></canvas>`;
+}
+function paintCrops() {
+  panel.querySelectorAll('canvas.crop').forEach(c => {
+    const o = JSON.parse(c.dataset.crop);
+    let src, ox, oy, px;
+    if (o.map) { const m = D.maps[o.map]; src = 'map' + m.id; ox = 0; oy = 0; px = m.kind === 'dungeon' ? PX.dungeon : PX.interior; }
+    else {
+      const e = D.worldEvents.find(w => w.x === o.x && w.y === o.y && w.id === o.id) || o;
+      const t = e.town && D.towns.find(t => t.name === e.town);
+      if (t) { src = townImg(t); ox = t.box.x; oy = t.box.y; px = PX.town; }
+      else if (IMG[`crop_${o.x}_${o.y}`]) { src = `crop_${o.x}_${o.y}`; const co = cropOrigin(o); ox = co.x; oy = co.y; px = PX.crop; }
+      else { const i = Math.floor(o.x / CHUNK) + 5 * Math.floor(o.y / CHUNK); src = 'w' + i; ox = (i % 5) * CHUNK; oy = Math.floor(i / 5) * CHUNK; px = PX.world; }
+    }
+    const im = img(src);
+    if (!im) { setTimeout(paintCrops, 120); return; }
+    const tw = 13, th = 8, out = 24;   // 13 x 8 Felder, 24 px je Feld
+    c.width = tw * out; c.height = th * out;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = px < out ? false : true;
+    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    const sx0 = (o.x + 0.5 - tw / 2 - ox) * px, sy0 = (o.y + 0.5 - th / 2 - oy) * px;
+    g.drawImage(im, sx0, sy0, tw * px, th * px, 0, 0, c.width, c.height);
+    const cx = c.width / 2, cy = c.height / 2;
+    g.strokeStyle = '#ffd34d'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, out * 0.85, 0, Math.PI * 2); g.stroke();
+  });
+}
+
+// ---------- Panel ----------
+function setPanel(html) { panel.innerHTML = html; panel.parentElement.scrollTop = 0; paintCrops(); document.body.classList.remove('sheet-min'); }
+function select(map, e, fly) {
+  sel = { map, e };
+  if (fly) {
+    if (view.map !== map) { view.map = map; fit(); }
+    flyTo(e.x + 0.5, e.y + 0.5, map ? Math.max(view.z, 40) : (e.town ? Math.max(view.z, 26) : Math.max(view.z, 18)));
+  }
+  draw();
+  const k = KIND[e.k];
+  let h = `<span class="badge">${k.ic} ${esc(kindLabel(e, !map))}</span>${e.secret ? '<span class="badge">zählt als Geheimnis</span>' : ''}`;
+  h += `<h2>${esc(titleOf(e))}</h2><div class="where">${esc(whereText(map, e))}</div>`;
+  h += cropHtml(map, e);
+  // Kurzfassung
+  const facts = [];
+  if (e.k === 'door' || e.k === 'dungeon') {
+    const m = D.maps[e.to.map];
+    facts.push(['Führt nach', `<a class="ref" data-open="${m.id}">${esc(m.full)}</a>`]);
+    facts.push(['Bietet', offerHtml(m) || '–']);
+  }
+  if (e.k === 'exit' && e.to) facts.push(['Führt nach', `<a class="ref" data-go='${JSON.stringify(e.to)}'>${e.to.map ? esc(D.maps[e.to.map].full) : 'Welt (' + e.to.x + ', ' + e.to.y + ')'}</a>`]);
+  if (e.gives) facts.push(['Gibt', e.gives.map(g => g.r ? `${g.q}× ${refHtml(g)}` : esc(g.n)).join(', ')]);
+  if (e.takes) facts.push(['Nimmt', e.takes.map(g => g.r ? `${g.q}× ${refHtml(g)}` : esc(g.n)).join(', ')]);
+  if (e.needs) facts.push(['Braucht', e.needs.map(refHtml).join(', ')]);
+  if (e.battles) facts.push(['Kampf', e.battles.map(troopHtml).join('<br>')]);
+  if (e.recruit) facts.push(['Gefährte', esc(e.recruit)]);
+  if (e.heal) facts.push(['Heilen', 'Ganze Gruppe vollständig']);
+  if (e.save) facts.push(['Speichern', 'Ja']);
+  if (e.vehicle) facts.push(['Schiff', `<a class="ref" data-go='${JSON.stringify(e.vehicle)}'>liegt bei (${e.vehicle.x}, ${e.vehicle.y})</a>`]);
+  if (e.note) facts.push(['Notiz', `<code>${esc(e.note)}</code>`]);
+  if (facts.length) h += `<dl class="facts">${facts.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  if (e.k === 'door' || e.k === 'dungeon') h += `<button class="btn" data-open="${e.to.map}">${e.k === 'dungeon' ? 'Dungeon ansehen' : 'Hineingehen'}</button>`;
+  if (e.k === 'exit' && e.to) h += `<button class="btn" data-go='${JSON.stringify(e.to)}'>Hinausgehen</button>`;
+  if (e.shop) h += `<h3>Angebot</h3>${goodsList(e.shop)}`;
+  if (e.battles) h += `<h3>Gegner</h3>` + [...new Set(e.battles.flatMap(t => db.t[t]?.m || []))].map(enemyCard).join('');
+  h += `<h3>Was passiert</h3>${pagesHtml(e)}`;
+  h += techToggle();
+  h += `<p class="small">Ereignis ${e.id} „${esc(e.n)}“ · Bewegung: ${esc(e.pages[Math.max(0, e.start)]?.move || '–')}</p>`;
+  setPanel(h);
+}
+function techToggle() { return `<label class="tech"><input type="checkbox" id="techbox" ${document.body.classList.contains('tech') ? 'checked' : ''}> Technische Details zeigen (Schalter, Geräusche, Effekte)</label>`; }
+function enemyCard(id) {
+  const x = db.e[id]; if (!x) return '';
+  const p = x.par;
+  return `<div class="card"><div class="t">${esc(x.n)}</div>
+    <div class="enemy-stats">${db.params.map((n, i) => `<div><span>${n}</span> ${p[i]}</div>`).join('')}</div>
+    <div class="small" style="margin-top:4px">Erfahrung ${x.exp} · Gold ${x.gold}${x.drops.length ? ' · Beute: ' + x.drops.map(d => `${refHtml(d)} (1/${d.ch})`).join(', ') : ''}</div></div>`;
+}
+function offers(m) {
+  const o = new Set();
+  for (const e of m.events) {
+    if (e.k === 'shop') o.add('🛒 Laden'); if (e.k === 'inn') o.add('🛏️ Gasthaus'); if (e.k === 'healer') o.add('➕ Heilen');
+    if (e.k === 'quest') o.add('❗ Aufgabe'); if (e.k === 'recruit') o.add('⭐ Gefährte'); if (e.k === 'chest') o.add('💰 Truhe');
+    if (e.k === 'boss') o.add('👑 Boss'); if (e.k === 'crystal') o.add('💎 Heilkristall');
+    if (e.k === 'npc' && e.gives) o.add('🎁 Geschenk');
+  }
+  return [...o];
+}
+function offerHtml(m) { return offers(m).map(esc).join(' · '); }
+
+function showMapInfo(m) {
+  let h = `<span class="badge">${m.kind === 'dungeon' ? '🕳️ Dungeon' : '🏠 Innenraum'}</span><h2>${esc(m.name)}</h2><div class="where">${esc(m.full)} · ${m.w} × ${m.h} Felder</div>`;
+  const f = [];
+  if (m.town) f.push(['Ort', `<a class="ref" data-town="${esc(m.town)}">${esc(m.town)}</a>`]);
+  f.push(['Musik', m.bgm ? esc(m.bgm) : 'läuft weiter (keine eigene)']);
+  if (m.bgs) f.push(['Geräusch', esc(m.bgs)]);
+  f.push(['Kacheln', esc(m.ts || '')]);
+  if (m.entries) f.push(['Eingang', m.entries.map(en => `<a class="ref" data-go='${JSON.stringify({ map: en.map, x: en.x, y: en.y })}'>${en.map ? esc(D.maps[en.map].name) : `Welt (${en.x}, ${en.y})`}</a>`).join(', ')]);
+  const off = offerHtml(m); if (off) f.push(['Bietet', off]);
+  h += `<dl class="facts">${f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+  h += `<h3>Alles in diesem Raum</h3>` + eventList(m.events.filter(e => e.k !== 'enemy'), m.id);
+  const en = m.events.filter(e => e.k === 'enemy');
+  if (en.length) {
+    const troopsCnt = {}; en.forEach(e => (e.battles || []).forEach(t => troopsCnt[t] = (troopsCnt[t] || 0) + 1));
+    h += `<h3>Gegner (${en.length})</h3>` + Object.entries(troopsCnt).map(([t, n]) => `<div class="small">${n}× Trupp: ${troopHtml(t)}</div>`).join('');
+    h += [...new Set(Object.keys(troopsCnt).flatMap(t => db.t[t]?.m || []))].map(enemyCard).join('');
+  }
+  setPanel(h);
+}
+function eventList(list, map) {
+  const order = ['recruit', 'boss', 'quest', 'shop', 'inn', 'healer', 'npc', 'traveler', 'chest', 'crystal', 'find', 'stone', 'grave', 'sign', 'door', 'dungeon', 'exit', 'animal', 'ship', 'auto', 'object', 'enemy'];
+  const s = [...list].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || a.y - b.y);
+  return `<ul class="list">${s.map(e => `<li data-sel='${JSON.stringify({ map, id: e.id, x: e.x, y: e.y })}'><span class="ic">${KIND[e.k].ic}</span><div><div>${esc(titleOf(e))}</div><div class="sub">${esc(summaryOf(e))}</div></div></li>`).join('')}</ul>`;
+}
+function summaryOf(e) {
+  const parts = [];
+  if (e.gives) parts.push('gibt ' + e.gives.map(g => g.n).join(', '));
+  if (e.shop) parts.push(e.shop.length + ' Waren');
+  if (e.needs) parts.push('will ' + e.needs.map(n => n.n).join(', '));
+  if (e.battles) parts.push(e.battles.map(t => db.t[t]?.n).join(', '));
+  if (e.k === 'door' || e.k === 'dungeon') parts.push(D.maps[e.to.map]?.name + (offers(D.maps[e.to.map]).length ? ' · ' + offers(D.maps[e.to.map]).join(' · ') : ''));
+  if (!parts.length) { const m = e.pages[Math.max(0, e.start)]?.lines.find(l => l[1] === 'msg'); if (m) parts.push(m[2].lines.join(' ').replace(/\\C\[\d+\]/g, '').slice(0, 80)); }
+  return parts.join(' · ');
+}
+function showTown(t) {
+  sel = null; draw();
+  const ev = D.worldEvents.filter(e => e.town === t.name);
+  let h = `<span class="badge">📍 Ort</span><h2>${esc(t.name)}</h2><div class="where">Welt, Feld ${t.box.x}–${t.box.x + t.box.w}, ${t.box.y}–${t.box.y + t.box.h}</div>`;
+  h += `<h3>Häuser (${t.houses.length})</h3><ul class="list">` + t.houses.map(id => { const m = D.maps[id]; return `<li data-open="${id}"><span class="ic">🏠</span><div><div>${esc(m.name)}</div><div class="sub">${esc(offers(m).join(' · ') || 'nur Ausstattung')}</div></div></li>`; }).join('') + '</ul>';
+  h += `<h3>Draußen</h3>` + eventList(ev.filter(e => e.k !== 'door'), 0);
+  setPanel(h);
+}
+
+// ---------- Uebersicht ----------
+let ovTab = 'orte';
+function showOverview() {
+  sel = null; draw();
+  const tabs = [['orte', 'Orte'], ['dungeons', 'Dungeons'], ['geheim', 'Geheimnisse'], ['laeden', 'Läden'], ['aufgaben', 'Aufgaben'], ['gegner', 'Gegner'], ['legende', 'Legende']];
+  let h = `<h2>${esc(D.title || 'Open-World-RPG')}</h2><div class="where">Alles aus den Spieldaten: jede Karte, jedes Ereignis. Auf ein Symbol klicken oder hier etwas auswählen.</div>`;
+  h += `<div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${k === ovTab ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const all = Object.values(D.maps);
+  const allEv = [...D.worldEvents.map(e => ({ map: 0, e })), ...all.flatMap(m => m.events.map(e => ({ map: m.id, e })))];
+  const li = (o, sub) => `<li data-sel='${JSON.stringify({ map: o.map, id: o.e.id, x: o.e.x, y: o.e.y })}'><span class="ic">${KIND[o.e.k].ic}</span><div><div>${esc(titleOf(o.e))}</div><div class="sub">${sub}</div></div></li>`;
+  if (ovTab === 'orte') {
+    h += `<ul class="list">` + D.towns.map(t => `<li data-town="${esc(t.name)}"><span class="ic">📍</span><div><div>${esc(t.name)}</div><div class="sub">${t.houses.length} Häuser · ${D.worldEvents.filter(e => e.town === t.name && e.k !== 'door').length} Dinge draußen</div></div></li>`).join('') + '</ul>';
+    const rec = allEv.filter(o => o.e.k === 'recruit');
+    h += `<h3>Gefährten</h3><ul class="list">${rec.map(o => li(o, esc(o.e.recruit + ' · ' + (o.map ? D.maps[o.map].full : (o.e.town || 'Welt'))))).join('')}</ul>`;
+    const sh = allEv.filter(o => o.e.k === 'ship');
+    if (sh.length) h += `<h3>Schiff</h3><ul class="list">${sh.map(o => li(o, esc(whereText(o.map, o.e)))).join('')}</ul>`;
+  } else if (ovTab === 'dungeons') {
+    const ds = all.filter(m => m.kind === 'dungeon');
+    h += `<ul class="list">` + ds.map(m => {
+      const boss = m.events.find(e => e.k === 'boss'), ch = m.events.filter(e => e.k === 'chest').length, en = m.events.filter(e => e.k === 'enemy').length;
+      return `<li data-open="${m.id}"><span class="ic">🕳️</span><div><div>${esc(m.name)}</div><div class="sub">Boss: ${boss ? esc(boss.battles.map(t => db.t[t]?.m.map(x => db.e[x]?.n).join(' + ')).join(', ')) : '–'} · ${ch} Truhen · ${en} Gegnergruppen</div></div></li>`;
+    }).join('') + '</ul>';
+  } else if (ovTab === 'geheim') {
+    const chests = D.worldEvents.filter(e => e.k === 'chest');
+    h += `<p class="small">${chests.length} versteckte Truhen in der Wildnis, ${D.worldEvents.filter(e => e.k === 'stone').length} Gedenksteine, ${D.worldEvents.filter(e => e.k === 'grave').length} Gräber, ${D.worldEvents.filter(e => e.k === 'traveler').length} Reisende, ${D.worldEvents.filter(e => e.k === 'find').length} Funde in den Dörfern.</p>`;
+    h += `<h3>Gedenksteine</h3><ul class="list">${D.worldEvents.filter(e => e.k === 'stone').map(e => li({ map: 0, e }, esc(summaryOf(e)))).join('')}</ul>`;
+    h += `<h3>Versteckte Truhen</h3><ul class="list">${chests.sort((a, b) => a.y - b.y).map(e => li({ map: 0, e }, (e.gives || []).map(g => g.r ? `${g.q}× ${esc(g.n)}` : esc(g.n)).join(', ') + ` · Feld ${e.x}, ${e.y}`)).join('')}</ul>`;
+    h += `<h3>Funde in den Dörfern</h3><ul class="list">${D.worldEvents.filter(e => e.k === 'find').map(e => li({ map: 0, e }, esc(e.town || '') + ' · ' + (e.gives || []).map(g => esc(g.n)).join(', '))).join('')}</ul>`;
+    h += `<h3>Reisende</h3><ul class="list">${D.worldEvents.filter(e => e.k === 'traveler').map(e => li({ map: 0, e }, esc(summaryOf(e)))).join('')}</ul>`;
+  } else if (ovTab === 'laeden') {
+    for (const o of allEv.filter(o => o.e.shop)) h += `<div class="card"><div class="t"><a class="ref" data-sel='${JSON.stringify({ map: o.map, id: o.e.id, x: o.e.x, y: o.e.y })}'>${esc(titleOf(o.e))}</a></div><div class="small">${esc(whereText(o.map, o.e))}</div>${goodsList(o.e.shop)}</div>`;
+  } else if (ovTab === 'aufgaben') {
+    const q = allEv.filter(o => o.e.k === 'quest' || (o.e.needs && o.e.takes));
+    h += `<ul class="list">${q.map(o => li(o, `will ${o.e.needs.map(n => esc(n.n)).join(', ')} · gibt ${(o.e.gives || []).map(g => g.r ? esc(g.n) : esc(g.n)).join(', ')} · ${esc(o.map ? D.maps[o.map].full : 'Welt')}`)).join('')}</ul>`;
+    const gifts = allEv.filter(o => o.e.k !== 'quest' && o.e.k !== 'chest' && o.e.k !== 'find' && o.e.k !== 'boss' && o.e.gives && !o.e.needs);
+    h += `<h3>Geschenke und Belohnungen</h3><ul class="list">${gifts.map(o => li(o, `gibt ${o.e.gives.map(g => esc(g.n)).join(', ')} · ${esc(o.map ? D.maps[o.map].full : (o.e.town || 'Welt'))}`)).join('')}</ul>`;
+  } else if (ovTab === 'gegner') {
+    const where = {};
+    for (const o of allEv) for (const t of o.e.battles || []) for (const m of db.t[t]?.m || []) { const w = o.map ? D.maps[o.map].name : 'Welt'; (where[m] = where[m] || {})[w] = 1; }
+    const ids = Object.keys(db.e).filter(id => where[id]).sort((a, b) => db.e[a].exp - db.e[b].exp);
+    h += ids.map(id => enemyCard(id).replace('</div></div>', `</div><div class="small">Vorkommen: ${esc(Object.keys(where[id]).join(', '))}</div></div>`)).join('');
+  } else if (ovTab === 'legende') {
+    h += `<ul class="list">${Object.entries(KIND).map(([k, v]) => `<li><span class="ic">${v.ic}</span><div>${esc(v.l)}</div></li>`).join('')}</ul>`;
+    h += `<p class="small">Die Bilder sind direkt aus den Spielkarten gezeichnet, mit dem Zeichencode des RPG Maker. Figuren und Truhen sind so dargestellt, wie sie beim Spielstart aussehen. Welt: 8 Pixel je Feld, Orte und Innenräume: 48 (Originalgröße), Nahaufnahmen in der Wildnis und Dungeons: 24.</p>`;
+  }
+  setPanel(h);
+}
+
+// ---------- Suche ----------
+function searchIndex() {
+  if (searchIndex.list) return searchIndex.list;
+  const list = [];
+  const add = (map, e) => {
+    const txt = [e.n, titleOf(e), ...(e.who || []), ...(e.gives || []).map(g => g.n), ...(e.shop || []).map(g => g.n), ...(e.needs || []).map(g => g.n),
+      ...(e.battles || []).flatMap(t => (db.t[t]?.m || []).map(m => db.e[m]?.n)),
+      ...e.pages.flatMap(p => p.lines.filter(l => l[1] === 'msg').flatMap(l => l[2].lines))].join(' \n ').replace(/\\C\[\d+\]/g, '').toLowerCase();
+    list.push({ map, e, txt });
+  };
+  D.worldEvents.forEach(e => add(0, e));
+  Object.values(D.maps).forEach(m => m.events.forEach(e => add(m.id, e)));
+  return (searchIndex.list = list);
+}
+let searchT = 0;
+$('#search').addEventListener('input', ev => { clearTimeout(searchT); searchT = setTimeout(() => runSearch(ev.target.value), 150); });
+function runSearch(q) {
+  q = q.trim().toLowerCase();
+  if (!q) { showOverview(); return; }
+  const maps = Object.values(D.maps).filter(m => m.full.toLowerCase().includes(q));
+  const towns = D.towns.filter(t => t.name.toLowerCase().includes(q));
+  const res = searchIndex().filter(o => o.e.k !== 'enemy' || q.length > 2).filter(o => o.txt.includes(q)).slice(0, 200);
+  let h = `<h2>Suche: „${esc(q)}“</h2><div class="where">${res.length + maps.length + towns.length} Treffer</div>`;
+  if (towns.length) h += `<ul class="list">${towns.map(t => `<li data-town="${esc(t.name)}"><span class="ic">📍</span><div>${esc(t.name)}</div></li>`).join('')}</ul>`;
+  if (maps.length) h += `<ul class="list">${maps.map(m => `<li data-open="${m.id}"><span class="ic">${m.kind === 'dungeon' ? '🕳️' : '🏠'}</span><div><div>${esc(m.full)}</div><div class="sub">${esc(offers(m).join(' · '))}</div></div></li>`).join('')}</ul>`;
+  h += `<ul class="list">${res.map(o => `<li data-sel='${JSON.stringify({ map: o.map, id: o.e.id, x: o.e.x, y: o.e.y })}'><span class="ic">${KIND[o.e.k].ic}</span><div><div>${esc(titleOf(o.e))}</div><div class="sub">${esc(whereText(o.map, o.e))} · ${esc(summaryOf(o.e))}</div></div></li>`).join('')}</ul>`;
+  setPanel(h);
+}
+
+// ---------- Gegenstaende ----------
+function showRef(r) {
+  const t = r[0], id = r.slice(1);
+  if (t === 'e') { const x = db.e[id]; setPanelPop(enemyCard(id)); return; }
+  const x = db[t][id]; if (!x) return;
+  const kind = t === 'i' ? 'Gegenstand' : t === 'w' ? 'Waffe' + (x.t ? ' · ' + x.t : '') : 'Rüstung' + (x.slot ? ' · ' + x.slot : '') + (x.t ? ' · ' + x.t : '');
+  let h = `<div class="card"><div class="t">${esc(x.n)}</div><div class="small">${esc(kind)} · Preis ${x.p} G</div><div>${fmtText(x.d || '')}</div>`;
+  if (x.par) h += `<div class="enemy-stats">${db.params.map((n, i) => x.par[i] ? `<div><span>${n}</span> ${x.par[i] > 0 ? '+' : ''}${x.par[i]}</div>` : '').join('')}</div>`;
+  // Wo gibt es das?
+  const src = [];
+  const scan = (map, e) => { if ((e.gives || []).some(g => g.r === r)) src.push({ map, e, how: 'gibt' }); if ((e.shop || []).some(g => g.r === r)) src.push({ map, e, how: 'verkauft' }); };
+  D.worldEvents.forEach(e => scan(0, e)); Object.values(D.maps).forEach(m => m.events.forEach(e => scan(m.id, e)));
+  Object.entries(db.e).forEach(([eid, en]) => { if (en.drops.some(d => d.r === r)) src.push({ drop: en.n }); });
+  if (src.length) h += `<div class="small" style="margin-top:6px">Erhältlich:</div><ul class="list">` + src.slice(0, 40).map(s => s.drop ? `<li><span class="ic">⚔️</span><div>Beute von ${esc(s.drop)}</div></li>` :
+    `<li data-sel='${JSON.stringify({ map: s.map, id: s.e.id, x: s.e.x, y: s.e.y })}'><span class="ic">${KIND[s.e.k].ic}</span><div><div>${esc(titleOf(s.e))} ${s.how}</div><div class="sub">${esc(whereText(s.map, s.e))}</div></div></li>`).join('') + '</ul>';
+  h += '</div>';
+  setPanelPop(h);
+}
+function setPanelPop(h) {
+  let pop = panel.querySelector('#refpop');
+  if (!pop) { pop = document.createElement('div'); pop.id = 'refpop'; panel.prepend(pop); }
+  pop.innerHTML = h + '<button class="btn ghost" id="refclose">Schließen</button>';
+  panel.parentElement.scrollTop = 0;
+  document.body.classList.remove('sheet-min');
+}
+
+// ---------- Navigation ----------
+function openMap(id, focus) {
+  const m = D.maps[id]; if (!m) return;
+  view.map = id; sel = null; fit(); clampView(); draw(); crumbs(); showMapInfo(m);
+  if (focus) flyTo(focus.x + 0.5, focus.y + 0.5, Math.max(view.z, 40));
+}
+function goWorld(x, y, z) { view.map = 0; sel = null; if (x != null) { view.x = x; view.y = y; view.z = z || 26; } else fit(); clampView(); draw(); crumbs(); }
+function go(to) {
+  if (to.map) { openMap(to.map, to); }
+  else { goWorld(to.x + 0.5, to.y + 0.5, 26); const e = D.worldEvents.find(w => w.x === to.x && w.y === to.y); if (e) select(0, e); else showOverview(); }
+}
+function crumbs() {
+  const c = $('#crumbs'); let h = `<a data-crumb="world">Welt</a>`;
+  if (view.map) {
+    const m = curMap();
+    if (m.town) h += ` › <a data-town="${esc(m.town)}">${esc(m.town)}</a>`;
+    h += ` › <span>${esc(m.name)}</span>`;
+  }
+  c.innerHTML = h;
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-ref],[data-go],[data-open],[data-sel],[data-town],[data-tab],[data-crumb],#refclose,#sheetbar');
+  if (!a) return;
+  if (a.id === 'refclose') { a.parentElement.remove(); return; }
+  if (a.id === 'sheetbar') { document.body.classList.toggle('sheet-min'); return; }
+  if (a.dataset.ref) { showRef(a.dataset.ref); return; }
+  if (a.dataset.go) { go(JSON.parse(a.dataset.go)); return; }
+  if (a.dataset.open) { const m = D.maps[a.dataset.open]; openMap(+a.dataset.open); return; }
+  if (a.dataset.tab) { ovTab = a.dataset.tab; showOverview(); return; }
+  if (a.dataset.crumb) { goWorld(); showOverview(); return; }
+  if (a.dataset.town) {
+    const t = D.towns.find(t => t.name === a.dataset.town);
+    if (view.map) goWorld();
+    flyTo(t.box.x + t.box.w / 2, t.box.y + t.box.h / 2, 16); crumbs(); showTown(t); return;
+  }
+  if (a.dataset.sel) {
+    const o = JSON.parse(a.dataset.sel);
+    const list = o.map ? D.maps[o.map].events : D.worldEvents;
+    const e = list.find(e => e.id === o.id && e.x === o.x && e.y === o.y);
+    if (e) { if (view.map !== o.map) { if (o.map) { view.map = o.map; fit(); } else goWorld(); crumbs(); } select(o.map, e, true); }
+  }
+});
+document.addEventListener('change', ev => { if (ev.target.id === 'techbox') document.body.classList.toggle('tech', ev.target.checked); });
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT') return;
+  if (ev.key === 'Escape') { if (view.map) { const m = curMap(); const en = m.entries && m.entries[0]; if (en) go(en); else goWorld(); } else showOverview(); }
+});
+
+// Ebenen
+$('#layers').innerHTML = LAYERS.map(([k, l]) => `<button data-layer="${k}" class="${layerOn[k] ? '' : 'off'}">${l}</button>`).join('');
+$('#layers').addEventListener('click', ev => { const b = ev.target.closest('[data-layer]'); if (!b) return; layerOn[b.dataset.layer] = !layerOn[b.dataset.layer]; b.classList.toggle('off', !layerOn[b.dataset.layer]); draw(); });
+
+// Hell/Dunkel
+$('#theme').onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('owrpg-karte-theme', document.documentElement.dataset.theme); } catch (e) {}
+};
+try { const t = localStorage.getItem('owrpg-karte-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+
+window.addEventListener('resize', resize);
+resize(); fit(); clampView(); crumbs(); showOverview(); draw();
+})();
+</script>
+</body>
+</html>
