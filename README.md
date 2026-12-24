@@ -16,7 +16,7 @@ Die fertigen Dateien liegen beim [**Release v0.2**](../../releases/tag/v0.2):
 | **Handy und Browser**, kleine Fassung mit den offiziell komprimierten Klängen aus dem RPG Maker | `Siegelbund-v0.2-Handy-kompakt.html` | etwa 63 MB |
 | **Handy und Browser** mit Originalklang | `Siegelbund-v0.2-Originalklang.html` | etwa 154 MB |
 | **Interaktive Karte:** zeigt alle Orte, Häuser, Figuren, Truhen und Gegner (siehe unten) | `Siegelbund-Karte-v0.2.html` | etwa 52 MB |
-| **Walkthrough-Video:** ein kompletter Durchlauf mit Ton und Kapiteln (kommt kurz nach dem Release dazu) | `Siegelbund-Walkthrough-v0.2.mp4` | |
+| **Walkthrough-Video:** ein kompletter Durchlauf mit Ton und Kapiteln, 98 Minuten (1,24 GB). Verrät die ganze Geschichte | `Siegelbund-Walkthrough-v0.2.mp4` | |
 
 Jede HTML-Datei ist eine einzige Datei: herunterladen, im Browser öffnen, fertig. Sie läuft ohne Server und ohne Internet. Spielstände aus v0.1 laden weiter. Ältere Releases bleiben unverändert stehen, zum Beispiel [v0.1](../../releases/tag/v0.1).
 

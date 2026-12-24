@@ -453,7 +453,7 @@ const CHAPTERS = [
   }],
   ['Felsenhall', async () => {
     await mark('Felsenhall, die Stadt des Bergvolks');
-    await mark('Brakka, die Raufbold, schließt sich an');
+    await mark('Brakka, die Kämpferin, schließt sich an');
     await talkWorld('Brakka');
     await explore(['Truhe', 'Reisender', 'Gräber']);
     await mark('Haus Grat: Truhe');
