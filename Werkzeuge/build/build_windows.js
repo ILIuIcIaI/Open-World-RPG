@@ -1,6 +1,6 @@
 // Baut die Windows-Version mit Game.exe (wie "Spiel verteilen" im RPG Maker MV), nur benutzte Dateien,
 // Klaenge als unveraenderte Original-.ogg aus Projekt/audio (Loop-Tags bleiben). Startet nichts.
-// Aufruf: node build_windows.js <Zielordner> [Titel]      (fehlt ein Klang oder data/WeltKlang.json, bricht der Build mit FEHLEN ab)
+// Aufruf: node build_windows.js <Zielordner> [Titel]      (fehlt ein Klang, ein benutztes Bild oder data/WeltKlang.json, bricht der Build mit FEHLEN ab)
 // Vorlage: "Das Haus am Moor"/Werkzeuge/house/build_windows.js
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +11,7 @@ const TITLE = process.argv[3] || NAME.titel;
 if (!OUT) throw new Error('Zielordner fehlt');
 const WWW = path.join(OUT, 'www');
 const A = collect();                                   // zuerst pruefen, dann den Zielordner leeren
-if (A.fehlen.length) { console.log('FEHLEN:', A.fehlen.join(', ')); process.exit(1); }
+if (A.fehlen.length) { console.log('FEHLEN:', A.fehlen.join(', ')); if (A.fehlen.hinweis) console.log(A.fehlen.hinweis); process.exit(1); }
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 
@@ -38,21 +38,26 @@ fs.writeFileSync(path.join(WWW, 'index.html'), index);
 const pkg = JSON.parse(fs.readFileSync(path.join(SRC, 'package.json'), 'utf8'));
 pkg.name = NAME.paket; pkg.main = 'www/index.html'; pkg.window.title = TITLE; pkg.window.icon = 'www/icon/icon.png';
 fs.writeFileSync(path.join(OUT, 'package.json'), JSON.stringify(pkg, null, 4));
+// LIES-MICH.txt: ueberall echte Umlaute, als UTF-8 mit BOM (\ufeff) und CRLF, damit der Windows-Editor sie richtig zeigt.
+// Im Quelltext stehen Umlaute, Anfuehrungszeichen und Pfeil als \u-Zeichen, die Datei hier bleibt reines ASCII.
 fs.writeFileSync(path.join(OUT, 'LIES-MICH.txt'), '\ufeff' + [
   `${TITLE} - Windows-Version`, '='.repeat(TITLE.length + 18), '',
   'Starten: Doppelklick auf Game.exe.', '',
-  'Steuerung: Pfeiltasten laufen, Shift rennen, Enter oder Leertaste reden/untersuchen, Esc Menue.',
-  'Die Weltkarte liegt im Menue unter "Gegenstand".',
+  'Steuerung: Pfeiltasten laufen, Shift rennen, Enter oder Leertaste reden/untersuchen, Esc Men\u00fc.',
+  'Die Weltkarte bekommst du von der \u00c4ltesten Berta in Lindenfeld.',
+  'Danach findest du sie im Men\u00fc unter \u201eGegenstand\u201c \u2192 \u201eWichtiges\u201c.',
   'F4 schaltet zwischen Fenster und Vollbild um.',
-  'Spielstaende landen im Unterordner www\\save.', '',
+  'Spielst\u00e4nde landen im Unterordner www\\save.', '',
   'Windows fragt beim ersten Start eventuell nach (SmartScreen), weil die Datei',
-  'nicht signiert ist: "Weitere Informationen" und dann "Trotzdem ausfuehren".', '',
+  'nicht signiert ist: \u201eWeitere Informationen\u201c und dann \u201eTrotzdem ausf\u00fchren\u201c.', '',
   // Rechtevermerk (Spezifikation 6.7, nach der MV-EULA; Ausnahme Weltkarte und "Programm" ergaenzt 15.12.2026)
   'Erstellt mit RPG Maker MV. Grafik, Musik und Kl\u00e4nge stammen aus dem RPG Maker MV',
   '(Standard-RTP und mitgelieferte Grundressourcen \u201eBaseResource\u201c) und sind unver\u00e4ndert',
   '\u00fcbernommen. Ausnahme: Die Weltkarte im Spiel und ihre Markierung',
   '(www\\img\\pictures\\Weltkarte.png und Markierung.png) zeichnen die Werkzeuge des Projekts,',
-  'die Weltkarte verkleinert aus den RTP-Kacheln. \u00a92015 KADOKAWA CORPORATION./YOJI OJIMA.',
+  'die Weltkarte verkleinert aus den RTP-Kacheln.',
+  '\u00a9Gotcha Gotcha Games Inc./YOJI OJIMA 2015.',
+  'RPG MAKER ist eine Marke der Gotcha Gotcha Games Inc.',
   'Wolken, Nebel, Lichtbahnen und der dunkle Rand in Dungeons (www\\img\\parallaxes) sind',
   'unver\u00e4nderte Bilder aus dem RPG-Maker-DLC \u201eParallax Resource Pack\u201c (BIT/O).',
   'Programm und Materialien des RPG Maker MV d\u00fcrfen nicht aus dem Spiel herausgel\u00f6st,',

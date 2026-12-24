@@ -6,9 +6,18 @@ Builds/
 
 # Interne Notizen und Arbeitsstände
 AUFTRAG.md
+UMZUG-HANDOFF.md
 Projekt/.mcp-backups/
 Projekt/save/
 Werkzeuge/build/.cache/
+
+# Unveränderte Bilder aus dem DLC „Parallax Resource Pack“: im Spiel erlaubt, einzeln weitergeben nicht.
+# Holen: node Werkzeuge/build/bild_dateien.cjs --kopieren
+Projekt/img/parallaxes/IrisOut.png
+Projekt/img/parallaxes/ShadowClouds.png
+Projekt/img/parallaxes/Smog.png
+Projekt/img/parallaxes/SunLightThin_LT.png
+Projekt/img/parallaxes/SunLight_T.png
 
 # Kampfsystem-Entwurf einer anderen Sitzung (noch nicht freigegeben)
 Entwürfe/Kampfsystem/

@@ -70,6 +70,13 @@ a.ref { color: var(--hl); cursor: pointer; text-decoration: underline dotted; }
 .ln.flag, .ln.sound, .ln.fx, .ln.move, .ln.flow, .ln.script, .ln.note { color: var(--muted); font-size: 12px; }
 .ln.go, .ln.act, .ln.battle, .ln.shop { font-size: 13px; }
 body:not(.tech) .ln.sound, body:not(.tech) .ln.fx, body:not(.tech) .ln.move, body:not(.tech) .ln.flag, body:not(.tech) .ln.script, body:not(.tech) .ln.note { display: none; }
+/* Zwischenszene (Allgemeines Ereignis): aufklappbar an der Stelle, die sie aufruft */
+.szene { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; margin: 6px 0; overflow: hidden; }
+.szene > summary { padding: 6px 8px; background: var(--chip); font-size: 13px; font-weight: 600; cursor: pointer; }
+.szene > summary .small { margin-left: 4px; font-size: 12px; font-weight: 400; white-space: nowrap; }
+.szene > .sb { padding: 4px 8px 8px; background: var(--panel); }
+body:not(.tech) .szene.technik { display: none; }
+.ln.found { outline: 2px solid var(--hl); }
 .c3 { color: var(--give); font-weight: 600; } .c6 { color: var(--name); font-weight: 600; } .c2 { color: var(--take); font-weight: 600; } .c1, .c4 { color: var(--hl); font-weight: 600; }
 table.goods { width: 100%; border-collapse: collapse; font-size: 13px; margin: 4px 0; }
 table.goods td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
@@ -434,7 +441,7 @@ function fmtText(s) {
   return h + '</span>'.repeat(open).replace(/\u0001/g, '\\');
 }
 function refHtml(r) { return `<a class="ref" data-ref="${r.r}">${esc(r.n)}</a>`; }
-function partHtml(o) { return typeof o === 'string' ? esc(o) : esc(o.txt || '') + (o.ref ? refHtml(o.ref) : ''); }
+function partHtml(o) { return typeof o === 'string' ? esc(o) : esc(o.txt || '') + (o.ref ? refHtml(o.ref) : '') + esc(o.nach || ''); }
 function goodsList(list) {
   return '<table class="goods">' + list.map(g => `<tr><td>${refHtml(g)}</td><td>${g.price != null ? g.price + ' G' : ''}</td></tr>`).join('') + '</table>';
 }
@@ -447,8 +454,8 @@ function lineHtml([ind, t, v]) {
   const pad = `style="margin-left:${ind * 14}px"`;
   switch (t) {
     case 'msg': return `<div class="ln msg" ${pad}>${v.who ? `<div class="who">${fmtText(v.who)}</div>` : ''}${v.lines.map(fmtText).join('<br>') || '<i class="small">(leere Nachricht)</i>'}</div>`;
-    case 'choice': return `<div class="ln choice" ${pad}>Auswahl: ${v.map(c => '„' + esc(c) + '“').join(' · ')}</div>`;
-    case 'when': return `<div class="ln when" ${pad}>${esc(v)}:</div>`;
+    case 'choice': return `<div class="ln choice" ${pad}>Auswahl: ${v.map(c => '„' + fmtText(c) + '“').join(' · ')}</div>`;
+    case 'when': return `<div class="ln when" ${pad}>${fmtText(v)}:</div>`;
     case 'if': return `<div class="ln if" ${pad}>Wenn ${partHtml(v)}:</div>`;
     case 'else': return `<div class="ln else" ${pad}>Sonst:</div>`;
     case 'give': return `<div class="ln give" ${pad}>＋ ${partHtml(v)}</div>`;
@@ -458,6 +465,7 @@ function lineHtml([ind, t, v]) {
     case 'shop': return `<div class="ln shop" ${pad}>🛒 Laden${v.buyOnly ? ' (nur kaufen)' : ''}:${goodsList(v.goods)}</div>`;
     case 'act': return `<div class="ln act" ${pad}>• ${typeof v === 'string' ? esc(v) : v.to ? `<a class="ref" data-go='${JSON.stringify(v.to)}'>${esc(v.txt)}</a>` : esc(v.txt)}</div>`;
     case 'script': return `<div class="ln script" ${pad}><code>${esc(v)}</code></div>`;
+    case 'szene': return szeneHtml(v, pad);
     default: return `<div class="ln ${t}" ${pad}>${esc(v)}</div>`;
   }
 }
@@ -468,6 +476,90 @@ function pagesHtml(e) {
     return `<div class="page"><div class="ph"><b>Seite ${i + 1}</b> · ${esc(p.trig)} · ${cond}${i === e.start ? ' · <b>aktiv beim Spielstart</b>' : ''}</div><div class="pb">${body}</div></div>`;
   }).join('');
 }
+// ---------- Zwischenszenen (Allgemeine Ereignisse) ----------
+// Der Text steht einmal in db.common und erscheint aufklappbar an jeder Stelle, die ihn aufruft.
+// offen = Szenen, die gerade gezeichnet werden: Rufen sich zwei gegenseitig auf, endet die Anzeige statt endlos zu laufen.
+const TECHNIK = ['sound', 'fx', 'move', 'flag', 'script', 'note'], offen = [];   // TECHNIK = Zeilen, die nur mit „Technische Details“ erscheinen
+const nurTechnik = (id, da = []) => da.includes(id) || db.common[id].lines.every(l => l[1] === 'szene' ? nurTechnik(l[2], [...da, id]) : TECHNIK.includes(l[1]));
+const szenenIds = Object.keys(db.common).map(Number).filter(id => !nurTechnik(id));
+function szeneHtml(id, pad = '') {
+  const c = db.common[id], technik = nurTechnik(id), name = (technik ? 'Allgemeines Ereignis: ' : '🎬 Zwischenszene: ') + esc(c.n);
+  if (offen.includes(id)) return `<div class="ln act" ${pad}>${name} (beginnt wieder von vorn)</div>`;
+  offen.push(id);
+  const body = c.lines.map(lineHtml).join('');
+  offen.pop();
+  const n = c.lines.reduce((sum, l) => sum + (l[1] === 'msg' ? l[2].lines.length : 0), 0);
+  return `<details class="szene${technik ? ' technik' : ''}" data-szene="${id}" ${pad}><summary>${name}${n ? ` <span class="small">${n} ${n === 1 ? 'Zeile' : 'Zeilen'}</span>` : ''}</summary><div class="sb">${body}</div></details>`;
+}
+// Gegenstaende aus dem Ereignis und Techniken des Gefaehrten, die beim Benutzen eine Zwischenszene ausloesen (Weltkarte, Stehlen)
+function benutzen(e) {
+  const dinge = [...new Set([...(e.gives || []), ...(e.shop || [])].map(g => g.r))].map(r => r && db[r[0]][r.slice(1)]).filter(x => x?.ce);
+  return [...dinge.map(x => ({ wie: `Gegenstand „${x.n}“`, d: x.d, ce: x.ce })),
+    ...Object.values(db.s).flatMap(x => x.von.filter(v => v.n === e.recruit).map(v => ({ wie: `Technik „${x.n}“ von ${v.n}, ab Stufe ${v.lv}`, d: x.d, ce: x.ce })))];
+}
+// Welche Ereignisse loesen die Szene aus?  id -> [{ map, e, wie }]   (wie: Umweg ueber Gegenstand, Technik oder eine andere Szene)
+function szenenOrte(id) {
+  if (!szenenOrte.m) {
+    const m = szenenOrte.m = Object.fromEntries(Object.keys(db.common).map(k => [k, []]));
+    const rufe = lines => lines.filter(l => l[1] === 'szene').map(l => l[2]);
+    const dazu = (map, e) => {
+      const da = new Set(), geh = (k, wie) => {
+        if (da.has(k)) return;
+        da.add(k); m[k].push({ map, e, wie });
+        rufe(db.common[k].lines).forEach(n => geh(n, wie || `Szene „${db.common[k].n}“`));
+      };
+      [...e.pages, ...(e.battles || []).flatMap(t => db.t[t]?.ev || [])].forEach(p => rufe(p.lines).forEach(k => geh(k, '')));
+      benutzen(e).forEach(b => b.ce.forEach(k => geh(k, b.wie)));
+    };
+    D.worldEvents.forEach(e => dazu(0, e)); Object.values(D.maps).forEach(mp => mp.events.forEach(e => dazu(mp.id, e)));
+  }
+  return szenenOrte.m[id];
+}
+const szeneSel = (o, id) => `data-sel='${JSON.stringify({ map: o.map, id: o.e.id, x: o.e.x, y: o.e.y, sz: id })}'`;   // Sprung zum Ereignis mit aufgeklappter Szene
+// Sichtbarer Text ohne Auszeichnung, so wie fmtText ihn zeigt
+const klartext = s => fmtText(s).replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const amStueck = zeilen => zeilen.map(klartext).join(' ').replace(/\s+/g, ' ');   // damit die Suche auch Saetze ueber einen Zeilenumbruch findet
+// Suche in den Zwischenszenen: Name, Sprecher, Nachrichten (auch ueber Zeilen hinweg) und Auswahlpunkte
+function szenenSuche(q) {
+  const passt = s => s.toLowerCase().includes(q);
+  return szenenIds.map(id => {
+    const c = db.common[id], stellen = c.lines.flatMap(l => {
+      if (l[1] === 'choice') return l[2].map(klartext).filter(passt).map(t => `Auswahl „${t}“`);
+      if (l[1] !== 'msg') return [];
+      const who = klartext(l[2].who || ''), zeilen = l[2].lines.map(klartext), ganz = amStueck(l[2].lines);
+      return passt(who) || passt(ganz) ? [(who && who + ': ') + '„' + (zeilen.find(passt) || kurz(ganz, 110)) + '“'] : [];
+    });
+    return { id, n: c.n, stellen, orte: szenenOrte(id) };
+  }).filter(s => s.stellen.length || passt(s.n));
+}
+// Karte je Szene in der Trefferliste: erste Fundstelle, darunter die Ereignisse zum Anklicken
+function szenenTreffer({ id, n, stellen, orte }) {
+  const mehr = stellen.length - 1;
+  const li = orte.map(o => `<li ${szeneSel(o, id)}><span class="ic">${KIND[o.e.k].ic}</span><div><div>${esc(titleOf(o.e))}</div><div class="sub">${esc(whereText(o.map, o.e) + (o.wie ? ' · ' + o.wie : ''))}</div></div></li>`).join('');
+  return `<div class="card"><div class="t">🎬 Zwischenszene: ${esc(n)}</div>${stellen.length ? `<div class="small">${esc(stellen[0])}${mehr ? ` und ${mehr} weitere ${mehr === 1 ? 'Stelle' : 'Stellen'}` : ''}</div>` : ''}` +
+    `<ul class="list">${li || `<li data-tab="szenen" data-sz="${id}"><span class="ic">🎬</span><div>In der Übersicht „Zwischenszenen“ lesen</div></li>`}</ul></div>`;
+}
+// Nach einem Treffer: Szene aufklappen, gefundene Zeilen umranden und die erste ins Bild holen
+let suchwort = '';
+function zeigeSzene(id) {
+  const d = panel.querySelector(`details[data-szene="${id}"]`);
+  if (!d) return;
+  for (let p = d; p; p = p.parentElement.closest('details')) p.open = true;
+  const z = !suchwort ? [] : [...d.querySelectorAll('.ln.msg, .ln.choice')].filter(l => l.closest('details') === d && l.innerText.replace(/\s+/g, ' ').toLowerCase().includes(suchwort));
+  z.forEach(l => l.classList.add('found'));
+  const a = panel.parentElement;
+  a.scrollTop += (z[0] || d).getBoundingClientRect().top - a.getBoundingClientRect().top - a.clientHeight / 3;
+}
+// Kampfereignisse der Truppen (Gespraeche im Kampf): Seite mit Spanne und Bedingung (Runde, Lebenskraft, Schalter)
+function kampfHtml(ids) {
+  const ts = [...new Set(ids)].filter(t => db.t[t]?.ev);
+  return ts.map(t => db.t[t].ev.map(p => {
+    const cond = p.nie ? 'Ohne Bedingung: läuft im Spiel nie' : 'Nur wenn: ' + p.cond.map(esc).join(' und ');
+    return `<div class="page"><div class="ph"><b>${ts.length > 1 ? esc(db.t[t].n) + ' · ' : ''}Seite ${p.p}</b> · ${esc(p.span)} · ${cond}</div><div class="pb">${p.lines.map(lineHtml).join('')}</div></div>`;
+  }).join('')).join('');
+}
+// Sichtbare Texte einer Befehlsliste fuer die Suche: Sprecher, Nachrichten, Auswahlpunkte
+const linesText = lines => lines.flatMap(l => l[1] === 'msg' ? [klartext(l[2].who || ''), amStueck(l[2].lines)] : l[1] === 'choice' ? l[2].map(klartext) : []);
 function titleOf(e) {
   if (e.k === 'door' || e.k === 'dungeon') return D.maps[e.to.map]?.name || e.n;
   if (e.k === 'exit') return 'Ausgang';
@@ -544,7 +636,11 @@ function select(map, e, fly) {
   if (e.k === 'exit' && e.to) h += `<button class="btn" data-go='${JSON.stringify(e.to)}'>Hinausgehen</button>`;
   if (e.shop) h += `<h3>Angebot</h3>${goodsList(e.shop)}`;
   if (e.battles) h += `<h3>Gegner</h3>` + [...new Set(e.battles.flatMap(t => db.t[t]?.m || []))].map(enemyCard).join('');
+  const kampf = kampfHtml(e.battles || []);
+  if (kampf) h += `<h3>Im Kampf</h3>${kampf}`;
   h += `<h3>Was passiert</h3>${pagesHtml(e)}`;
+  const bn = benutzen(e);
+  if (bn.length) h += `<h3>Beim Benutzen</h3>` + bn.map(b => `<div class="card"><div class="t">${esc(b.wie)}</div><div class="small">${fmtText(b.d)}</div>${b.ce.map(id => szeneHtml(id)).join('')}</div>`).join('');
   h += techToggle();
   h += `<p class="small">Ereignis ${e.id} „${esc(e.n)}“ · Bewegung: ${esc(e.pages[Math.max(0, e.start)]?.move || '–')}</p>`;
   setPanel(h);
@@ -600,8 +696,17 @@ function summaryOf(e) {
   if (e.needs) parts.push('will ' + e.needs.map(n => n.n).join(', '));
   if (e.battles) parts.push(e.battles.map(t => db.t[t]?.n).join(', '));
   if (e.k === 'door' || e.k === 'dungeon') parts.push(D.maps[e.to.map]?.name + (offers(D.maps[e.to.map]).length ? ' · ' + offers(D.maps[e.to.map]).join(' · ') : ''));
-  if (!parts.length) { const m = e.pages[Math.max(0, e.start)]?.lines.find(l => l[1] === 'msg'); if (m) parts.push(m[2].lines.join(' ').replace(/\\C\[\d+\]/g, '').slice(0, 80)); }
+  if (!parts.length) { const m = e.pages[Math.max(0, e.start)]?.lines.find(l => l[1] === 'msg'); if (m) parts.push(kurz(m[2].lines.join(' ').replace(/\\C\[\d+\]/g, ''), 80)); }
   return parts.join(' · ');
+}
+// Kuerzen an einer Wortgrenze; „…“ nur, wenn wirklich gekuerzt wurde
+function kurz(s, n) {
+  s = s.replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  let cut = s.lastIndexOf(' ', n);            // letzte Wortgrenze innerhalb von n Zeichen
+  if (cut < n / 2) cut = n;                   // ein sehr langes Wort: dann doch mitten im Wort
+  const t = s.slice(0, cut).replace(/[\s,;:–-]+$/, '');
+  return /…$/.test(t) ? t : t + (/[.!?]$/.test(t) ? ' …' : '…');
 }
 function showTown(t) {
   sel = null; draw();
@@ -615,8 +720,8 @@ function showTown(t) {
 // ---------- Uebersicht ----------
 let ovTab = 'orte';
 function showOverview() {
-  sel = null; draw();
-  const tabs = [['orte', 'Orte'], ['dungeons', 'Dungeons'], ['geheim', 'Geheimnisse'], ['laeden', 'Läden'], ['aufgaben', 'Aufgaben'], ['gegner', 'Gegner'], ['legende', 'Legende']];
+  sel = null; suchwort = ''; draw();
+  const tabs = [['orte', 'Orte'], ['dungeons', 'Dungeons'], ['geheim', 'Geheimnisse'], ['laeden', 'Läden'], ['aufgaben', 'Aufgaben'], ['gegner', 'Gegner'], ['szenen', 'Zwischenszenen'], ['legende', 'Legende']];
   let h = `<h2>${esc(D.title || 'Open-World-RPG')}</h2><div class="where">Alles aus den Spieldaten: jede Karte, jedes Ereignis. Auf ein Symbol klicken oder hier etwas auswählen.</div>`;
   h += `<div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${k === ovTab ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const all = Object.values(D.maps);
@@ -655,6 +760,15 @@ function showOverview() {
     for (const o of allEv) for (const t of o.e.battles || []) for (const m of db.t[t]?.m || []) { const w = o.map ? D.maps[o.map].name : 'Welt'; (where[m] = where[m] || {})[w] = 1; }
     const ids = Object.keys(db.e).filter(id => where[id]).sort((a, b) => db.e[a].exp - db.e[b].exp);
     h += ids.map(id => enemyCard(id).replace('</div></div>', `</div><div class="small">Vorkommen: ${esc(Object.keys(where[id]).join(', '))}</div></div>`)).join('');
+  } else if (ovTab === 'szenen') {
+    h += `<p class="small">Gespräche und Meldungen, die mehrere Stellen im Spiel gemeinsam nutzen (Allgemeine Ereignisse). Zum Lesen aufklappen.</p>`;
+    for (const id of szenenIds) {
+      const c = db.common[id], von = {};   // Umweg (leer = direkt) -> Ereignisse
+      for (const o of szenenOrte(id)) (von[o.wie] = von[o.wie] || []).push(`<a class="ref" ${szeneSel(o, id)}>${esc(titleOf(o.e))}</a>`);
+      const wo = Object.entries(von).map(([wie, l]) => `${esc(wie || 'Ausgelöst von')}: ${l.join(', ')}`);
+      if (c.sw) wo.unshift(`Läuft von selbst, solange ${esc(c.sw)} an ist.`);
+      h += `<div class="card">${szeneHtml(id)}${(wo.length ? wo : ['Kein Ereignis löst diese Szene aus.']).map(t => `<div class="small">${t}</div>`).join('')}</div>`;
+    }
   } else if (ovTab === 'legende') {
     h += `<ul class="list">${Object.entries(KIND).map(([k, v]) => `<li><span class="ic">${v.ic}</span><div>${esc(v.l)}</div></li>`).join('')}</ul>`;
     h += `<p class="small">Die Bilder sind direkt aus den Spielkarten gezeichnet, mit dem Zeichencode des RPG Maker. Figuren und Truhen sind so dargestellt, wie sie beim Spielstart aussehen. Welt: 8 Pixel je Feld, Orte und Innenräume: 48 (Originalgröße), Nahaufnahmen in der Wildnis und Dungeons: 24.</p>`;
@@ -669,7 +783,8 @@ function searchIndex() {
   const add = (map, e) => {
     const txt = [e.n, titleOf(e), ...(e.who || []), ...(e.gives || []).map(g => g.n), ...(e.shop || []).map(g => g.n), ...(e.needs || []).map(g => g.n),
       ...(e.battles || []).flatMap(t => (db.t[t]?.m || []).map(m => db.e[m]?.n)),
-      ...e.pages.flatMap(p => p.lines.filter(l => l[1] === 'msg').flatMap(l => l[2].lines))].join(' \n ').replace(/\\C\[\d+\]/g, '').toLowerCase();
+      ...(e.battles || []).flatMap(t => (db.t[t]?.ev || []).flatMap(p => linesText(p.lines))),   // Gespraeche im Kampf
+      ...e.pages.flatMap(p => linesText(p.lines))].join(' \n ').toLowerCase();
     list.push({ map, e, txt });
   };
   D.worldEvents.forEach(e => add(0, e));
@@ -679,15 +794,17 @@ function searchIndex() {
 let searchT = 0;
 $('#search').addEventListener('input', ev => { clearTimeout(searchT); searchT = setTimeout(() => runSearch(ev.target.value), 150); });
 function runSearch(q) {
-  q = q.trim().toLowerCase();
+  q = suchwort = q.trim().replace(/\s+/g, ' ').toLowerCase();
   if (!q) { showOverview(); return; }
   const maps = Object.values(D.maps).filter(m => m.full.toLowerCase().includes(q));
   const towns = D.towns.filter(t => t.name.toLowerCase().includes(q));
   const res = searchIndex().filter(o => o.e.k !== 'enemy' || q.length > 2).filter(o => o.txt.includes(q)).slice(0, 200);
-  let h = `<h2>Suche: „${esc(q)}“</h2><div class="where">${res.length + maps.length + towns.length} Treffer</div>`;
+  const sz = szenenSuche(q);   // Zwischenszenen: eigener Abschnitt hinter den bisherigen Treffern
+  let h = `<h2>Suche: „${esc(q)}“</h2><div class="where">${res.length + maps.length + towns.length + sz.reduce((n, s) => n + (s.orte.length || 1), 0)} Treffer</div>`;
   if (towns.length) h += `<ul class="list">${towns.map(t => `<li data-town="${esc(t.name)}"><span class="ic">📍</span><div>${esc(t.name)}</div></li>`).join('')}</ul>`;
   if (maps.length) h += `<ul class="list">${maps.map(m => `<li data-open="${m.id}"><span class="ic">${m.kind === 'dungeon' ? '🕳️' : m.kind === 'traum' ? '🌙' : '🏠'}</span><div><div>${esc(m.full)}</div><div class="sub">${esc(offers(m).join(' · '))}</div></div></li>`).join('')}</ul>`;
   h += `<ul class="list">${res.map(o => `<li data-sel='${JSON.stringify({ map: o.map, id: o.e.id, x: o.e.x, y: o.e.y })}'><span class="ic">${KIND[o.e.k].ic}</span><div><div>${esc(titleOf(o.e))}</div><div class="sub">${esc(whereText(o.map, o.e))} · ${esc(summaryOf(o.e))}</div></div></li>`).join('')}</ul>`;
+  if (sz.length) h += `<h3>In Zwischenszenen</h3>${sz.map(szenenTreffer).join('')}`;
   setPanel(h);
 }
 
@@ -699,6 +816,7 @@ function showRef(r) {
   const kind = t === 'i' ? 'Gegenstand' : t === 'w' ? 'Waffe' + (x.t ? ' · ' + x.t : '') : 'Rüstung' + (x.slot ? ' · ' + x.slot : '') + (x.t ? ' · ' + x.t : '');
   let h = `<div class="card"><div class="t">${esc(x.n)}</div><div class="small">${esc(kind)} · Preis ${x.p} G</div><div>${fmtText(x.d || '')}</div>`;
   if (x.par) h += `<div class="enemy-stats">${db.params.map((n, i) => x.par[i] ? `<div><span>${n}</span> ${x.par[i] > 0 ? '+' : ''}${x.par[i]}</div>` : '').join('')}</div>`;
+  if (x.ce) h += `<div class="small" style="margin-top:6px">Beim Benutzen:</div>` + x.ce.map(id => szeneHtml(id)).join('');
   // Wo gibt es das?
   const src = [];
   const scan = (map, e) => { if ((e.gives || []).some(g => g.r === r)) src.push({ map, e, how: 'gibt' }); if ((e.shop || []).some(g => g.r === r)) src.push({ map, e, how: 'verkauft' }); };
@@ -745,7 +863,12 @@ document.addEventListener('click', ev => {
   if (a.dataset.ref) { showRef(a.dataset.ref); return; }
   if (a.dataset.go) { go(JSON.parse(a.dataset.go)); return; }
   if (a.dataset.open) { const m = D.maps[a.dataset.open]; openMap(+a.dataset.open); return; }
-  if (a.dataset.tab) { ovTab = a.dataset.tab; showOverview(); return; }
+  if (a.dataset.tab) {
+    const wort = suchwort;
+    ovTab = a.dataset.tab; showOverview();
+    if (a.dataset.sz) { suchwort = wort; zeigeSzene(a.dataset.sz); }
+    return;
+  }
   if (a.dataset.crumb) { goWorld(); showOverview(); return; }
   if (a.dataset.town) {
     const t = D.towns.find(t => t.name === a.dataset.town);
@@ -756,7 +879,7 @@ document.addEventListener('click', ev => {
     const o = JSON.parse(a.dataset.sel);
     const list = o.map ? D.maps[o.map].events : D.worldEvents;
     const e = list.find(e => e.id === o.id && e.x === o.x && e.y === o.y);
-    if (e) { if (view.map !== o.map) { if (o.map) { view.map = o.map; fit(); } else goWorld(); crumbs(); } select(o.map, e, true); }
+    if (e) { if (view.map !== o.map) { if (o.map) { view.map = o.map; fit(); } else goWorld(); crumbs(); } select(o.map, e, true); if (o.sz) zeigeSzene(o.sz); }
   }
 });
 document.addEventListener('change', ev => { if (ev.target.id === 'techbox') document.body.classList.toggle('tech', ev.target.checked); });
@@ -778,7 +901,9 @@ $('#theme').onclick = () => {
 try { const t = localStorage.getItem('owrpg-karte-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 
 window.addEventListener('resize', resize);
-resize(); fit(); clampView(); crumbs(); showOverview(); draw();
+crumbs(); resize(); fit(); clampView(); showOverview(); draw();
+// Am Handy wird die Karte auch ohne neue Fenstergroesse hoeher oder niedriger (Leiste klappt das Fenster ein): sonst waere das Bild verzerrt und Tippen traefe daneben
+new ResizeObserver(() => { resize(); paint(); }).observe(cv);
 })();
 </script>
 </body>

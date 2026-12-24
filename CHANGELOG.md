@@ -1,8 +1,8 @@
 # Änderungen
 
-## In Arbeit (v0.2)
+## v0.2 – Siegelbund (24.12.2026)
 
-**Zwischenstand 1 (15.12.2026, Vorab-Release `v0.2-zwischenstand-1`):** enthält die Hitboxen und die Musik mit Umgebungsgeräuschen. Noch nicht dabei: Tiefe, gemütlichere Innenräume, Story und Spielname, Kampf in Seitenansicht und die frei skalierbare Browser-Fassung. Seit dem 22.12.2026 im Projekt, aber noch in keinem Release: die übrigen sechs Orte dichter geschmückt, Tiefe (Punkt 3), gemütliche Innenräume (Punkt 4), Geschichte und Spielname „Siegelbund“ (Punkt 5), Kampf in Seitenansicht (Punkt 6), die frei skalierbare Browser-Fassung (Punkt 7) und die Fundstücke.
+Das große Update: Das Spiel heißt jetzt „Siegelbund – Sechs Völker gegen die Nacht“. Neu sind die Hitboxen (Punkt 1), Musik und Umgebungsgeräusche (Punkt 2), Tiefe (Punkt 3), gemütliche Innenräume (Punkt 4), Geschichte und Spielname (Punkt 5), Kampf in Seitenansicht (Punkt 6) und die frei skalierbare Browser-Fassung (Punkt 7), dazu dichtere Orte und die Fundstücke. „Zwischenstand 1“ meint unten eine Testfassung vom 15.12.2026 mit den Punkten 1 und 2. Sie wurde nie veröffentlicht.
 
 **Hitboxen**
 - **Dungeons:** Der Fels um die Gänge war begehbar, man lief mitten durch die Wände. Jetzt sind alle Felsdecken gesperrt.
@@ -28,8 +28,8 @@
 - Alte Spielstände aus v0.1, die an Bord gespeichert wurden, laden ohne Abbruch. Die alte Schiffsmusik „Ship1“ wird nicht mehr mitgeliefert, die Windows-Version hätte beim Laden mit „Failed to load“ angehalten. Jetzt läuft die neue Schiffsmusik.
 - Die Handy-Version spielt die Musik jetzt mit den richtigen Wiederholpunkten. Alle Klänge sind Originaldateien aus dem RPG Maker, unverändert übernommen.
 - Die Handy-Version gibt es in zwei Fassungen:
-  - kompakt: etwa 56 MB, mit den offiziell komprimierten Klängen aus dem RPG Maker
-  - Originalklang: etwa 135 MB
+  - kompakt: etwa 63 MB, mit den offiziell komprimierten Klängen aus dem RPG Maker
+  - Originalklang: etwa 154 MB
   - Zum Vergleich: v0.1 hatte 37 MB. Damals war die Musik neu kodiert, dabei gingen die Wiederholpunkte verloren.
 - Neues Plugin `WeltKlang.js`; die Klangtabellen stehen in `Werkzeuge/world/klang.mjs`. Prüfungen: `check.mjs`, `klang_sim.mjs`, `t_klang.cjs` (stummer Spieltest) und `klang_dateien.cjs --pruefen` (SHA-256 gegen die Originale).
 
@@ -201,6 +201,18 @@
 - Lichtbahnen gibt es nur in den Gasthäusern. Die Beschreibung versprach sie auch in Kapellen, die es nicht gibt; das dafür vorgesehene, ungenutzte Bild ist entfernt. Die Tiefe nutzt fünf Bilder.
 - Werkzeuge: Der Testdurchlauf trainiert vor einem Dungeon, bis die Zielstufe erreicht ist, statt nach einer Runde mit zu niedriger Stufe hineinzugehen. Neu im Projekt ist der Test der festen Ereignis-Nummern (`t_nummern.cjs` mit alten Spielständen). Die Prüfung der Erreichbarkeit meldet Tiere, die im Wasser oder in einer Wand stehen.
 - Bekannt: Die Wasserfälle haben oben keinen sichtbaren Zufluss, das Wasser beginnt an der Klippenkante.
+
+**Politur (24.12.2026)**
+- Gasthaus „Zur Linde“ in Lindenfeld: Der Blick von der Galerie zeigte „Hilde lacht über einen Witz der Händlerin“. Die Händlerin steht aber oben neben dir. Jetzt lacht Hilde über einen Witz des Reisenden, der unten am Tisch sitzt.
+- Bergschänke „Zum Amboss“ in Felsenhall: Dort stießen unten „Bergleute“ an, der einzige Bergmann steht aber oben auf der Galerie. Jetzt füllt unten Wirt Gorm die Krüge.
+- Rasthaus „Moosbett“ in Sylvenheim: Der Blick von der Galerie versprach Moos und Ranken am Geländer, die es dort nicht gibt. Jetzt nennt er, was man sieht: Blumen, Laternen und die Katze am Kamin.
+- Handy und Browser: Auf dem Titelbild und auf dem Game-Over-Bild gibt es keine Menü-Taste mehr. Dort hieß sie „Zurück“ und tat nichts. Bild und übrige Tasten bleiben, wo sie waren. In den Optionen, auf der Karte und in den Menüs ist die Taste wie bisher da.
+- Spielstände aus v0.1: Auf einem Teil der Welt (Karte 14) waren die sechs Truhen seit v0.1 um eine Nummer verrutscht. Wer dort Truhen geöffnet hatte, fand sie wieder zu und eine Nachbartruhe offen. Beim Laden eines v0.1-Spielstands rücken die Truhen jetzt richtig nach. Neue Spielstände ändern sich dadurch nicht.
+- Werkzeuge: Fehlt ein benutztes Bild, brechen beide Builds ab und sagen, wie man es holt. Vorher ließen sie es ohne Meldung weg. Zwei HTML-Builds dürfen jetzt gleichzeitig laufen, ohne sich halb fertige Bilder unterzuschieben. `check_innen.mjs` prüft, dass der Text an der Brüstung keine Figur nennt, die oben auf der Galerie steht. `t_nummern.cjs` lädt jetzt auch zwei Spielstände aus v0.1. Geprüft: Mit `SEITENANSICHT = false` in `db.mjs` entsteht wieder ein Spiel mit Frontansicht, die Kämpfe laufen ohne Fehler.
+- Karten in zwei Häusern sagten „Die Versunkener Tempel liegt im Westen“. Jetzt heißt es „Der Versunkene Tempel“ (in v0.1 stand der Fehler in einem anderen Haus).
+- Interaktive Karte: Alle Zwischenszenen sind jetzt zu lesen, zum Beispiel Morvaks Auftritte nach den Siegeln, die Szene am Turmtor und die Nachtgespräche. Beim Endgegner stehen auch die Gespräche während des Kampfes. Die Suche findet ganze Sätze. Kurztexte werden an Wortgrenzen gekürzt.
+- Windows: `LIES-MICH.txt` erklärt richtig, woher die Weltkarte kommt und wo man sie im Menü findet.
+- Rechtehinweis auf den heutigen Stand gebracht (Abspann, `LIES-MICH.txt`, README). Der Abspann nennt auch, wem die Marke RPG MAKER gehört. In den HTML-Dateien steht jetzt der Lizenztext der mitgelieferten Bibliothek fflate.
 
 ## v0.1 – Erste spielbare Fassung (24.11.2026)
 

@@ -1,13 +1,14 @@
 // Baut die interaktive Karte als eine einzige HTML-Datei: viewer.html + Spieldaten + alle Bilder (WebP, eingebettet).
 // Aufruf: node assemble.cjs <out.html>   (vorher: node render_all.cjs)
 // Titel und Version im Kopf der Karte: Umgebungsvariablen KARTE_TITEL und KARTE_VERSION, sonst Werkzeuge/spielname.json
+// Bilder und data.json: Cache-Ordner (cache.cjs, Umgebungsvariable KARTE_CACHE, sonst Builds/karte-cache)
 const fs = require('fs');
 const path = require('path');
 const NAME = JSON.parse(fs.readFileSync(path.join(__dirname, '../spielname.json'), 'utf8'));
 const out = process.argv[2] || path.join(__dirname, '../../Builds', NAME.dateiname + '-Karte.html');
 const TITEL = process.env.KARTE_TITEL || NAME.titel, VERSION = process.env.KARTE_VERSION || NAME.version || '';
 const data = require('./extract.cjs');
-const dir = path.join(__dirname, '../../Builds/karte-cache/img');
+const dir = path.join(require('./cache.cjs'), 'img');
 const img = {};
 for (const f of fs.readdirSync(dir).sort()) if (f.endsWith('.webp')) img[f.slice(0, -5)] = fs.readFileSync(path.join(dir, f)).toString('base64');
 // Pruefen: jedes Bild, das die Karte braucht, ist da

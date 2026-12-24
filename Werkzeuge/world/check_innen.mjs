@@ -29,6 +29,16 @@ function parseNote(note = '') {
 }
 const hasCode = (e, code) => e.pages.some(p => p.list.some(c => c.code === code));
 const imgOf = e => e.pages[0] && e.pages[0].image && e.pages[0].image.characterName;
+// Nennt ein Text die Figur? Vorname („Hilde“) oder Rolle als Wortstamm: „Händlerin“ -> „Händl“, „Reisender“ -> „Reisend“,
+// „Barde“ -> „Bard“; „-mann“ auch in der Mehrzahl („Bergmann“ -> „Bergleut“, „Bergmänn“). Für G8 (Brüstung).
+export function figurGenannt(name, text) {
+  const [rolle, ...rest] = name.split(' '), vor = rest.join(' ');
+  if (vor && text.includes(vor)) return true;
+  const ohneIn = rolle.replace(/in$/, ''), kurz = ohneIn.replace(/(er|en|e)$/, '');
+  const staemme = [[rolle, ohneIn, kurz].filter(s => s.length >= 4).sort((a, b) => a.length - b.length)[0] || rolle];
+  if (/mann$/.test(rolle)) staemme.push(rolle.replace(/mann$/, 'leut'), rolle.replace(/mann$/, 'männ'));
+  return staemme.some(s => text.includes(s));
+}
 
 // Ein Raum: { id, name, map } -> { level: 'ok'|'WARNUNG'|'FEHLER', errors: [], warns: [], stats, thekenpaare }
 export function auditRoom({ id, name, map }) {
@@ -180,6 +190,16 @@ export function auditRoom({ id, name, map }) {
     }
     for (let y = g.y0; y <= g.edge; y++) for (let x = g.x0; x <= g.x1; x++) if (seen2.has(K(x, y))) { E(`G1 Galerie ohne Treppe erreichbar (${x},${y})`); y = 1e9; break; }
     if (gal(entry.x, entry.y)) E('G7 Ankunft auf der Galerie');
+    // G8 Brüstung: Der Text beschreibt den Blick nach unten. Jede Figur, die er nennt, steht unten, nicht oben auf der Galerie.
+    const br = events.find(e => e.name === 'Untersuchen: Brüstung');
+    if (br) {
+      const text = br.pages.flatMap(p => p.list.filter(c => c.code === 401).map(c => c.parameters[0])).join(' ');
+      for (const e of events) {
+        const bild = imgOf(e);
+        if (!bild || /^[!$]|^Nature$/.test(bild) || /^(Untersuchen|Deko):|^(Truhe|Tier|Ausgang)$/.test(e.name)) continue;
+        if (figurGenannt(e.name, text) && gal(e.x, e.y)) E(`G8 Brüstungstext nennt ${e.name}, die Figur steht oben auf der Galerie (${e.x},${e.y})`);
+      }
+    }
   }
   // D Dichte (WARNUNG)
   const zone = type === 'inn' ? (note.empore && note.empore.typ === 'galerie' ? { x0: 1, x1: W - 2, y0: note.empore.edge + 4, y1: H - 2 } : { x0: 1, x1: W - 2, y0: 3, y1: H - 2 }) : null;

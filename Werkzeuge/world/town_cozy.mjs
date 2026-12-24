@@ -449,7 +449,7 @@ export function pruneFinds(P) {
     return true; });
   if (um.length) console.log(`  ${P.t.name}: ${um.length} unerreichbare(r) Fund(e) in erreichbare Behälter umgelegt: ${um.join('; ')}`);
   if (n) console.log(`  WARNUNG ${P.t.name}: ${n} unerreichbare Funde entfernt (kein erreichbarer Behälter frei)`);
-  // Mindestzahl (cfg.findsMin = Zahl im veroeffentlichten Stand): fehlende Funde in freie erreichbare Behaelter, jeweils moeglichst
+  // Mindestzahl (cfg.findsMin = Zahl in v0.1, gleich im Bezugsstand decc592): fehlende Funde in freie erreichbare Behaelter, jeweils moeglichst
   // weit weg von den anderen Funden des Ortes; die Beute setzt die Reihe des Ortes fort (LOOT)
   const funde = () => P.w.events.filter(e => e && e.name === 'Fund' && Math.abs(e.x - P.ox) <= rad && Math.abs(e.y - P.oy) <= rad);
   const min = (P.cozy && P.cozy.findsMin) || 0, neu = [];
@@ -461,7 +461,7 @@ export function pruneFinds(P) {
     P.worldEvent(b.x, b.y, fundEreignis(P.cozy.naechsteBeute(), b.wo));
     evAt.set(b.x + ',' + b.y, 'Fund'); neu.push(`${b.x},${b.y} (${b.wo})`);
   }
-  if (neu.length) console.log(`  ${P.t.name}: ${neu.length} Fund(e) nachgelegt (mindestens ${min} wie im veröffentlichten Stand): ${neu.join('; ')}`);
+  if (neu.length) console.log(`  ${P.t.name}: ${neu.length} Fund(e) nachgelegt (mindestens ${min} wie in v0.1): ${neu.join('; ')}`);
   if (funde().length < min) console.log(`  WARNUNG ${P.t.name}: nur ${funde().length} von mindestens ${min} Funden (kein erreichbarer Behälter frei)`);
   if (spaet.length) console.log(`  ${P.t.name}: ${spaet.length} Fund(e) erst durch den freien Torgang erreichbar, ans Ende der Ereignisliste: ${spaet.join('; ')}`);
   // Tueren pruefen

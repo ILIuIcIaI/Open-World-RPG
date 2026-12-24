@@ -616,7 +616,9 @@ export function schreibeTiefe(ctx, maps) {
   // Bilder: SHA-256 der Projektdateien (byte-gleich mit dem DLC, Werkzeuge/build/bild_dateien.cjs --kopieren/--pruefen)
   for (const [n, soll] of Object.entries(TIEFE.bilder)) {
     const f = path.join(PROJ, 'img/parallaxes', n + '.png');
-    if (!fs.existsSync(f)) { ergebnis.fehler.push(`Bild img/parallaxes/${n}.png fehlt (node ../build/bild_dateien.cjs --kopieren)`); continue; }
+    // Fehlt das Bild (frischer Klon: die DLC-Bilder liegen nicht im Repository), bleibt sein bekannter Wert in der Liste. Bis zum
+    // 24.12.2026 fehlte dann auch der Eintrag, und die Builds liessen das Bild ohne Meldung weg.
+    if (!fs.existsSync(f)) { ergebnis.fehler.push(`Bild img/parallaxes/${n}.png fehlt (node ../build/bild_dateien.cjs --kopieren)`); out.bilder[n] = soll; continue; }
     const ist = sha256(f);
     if (soll.length === 64 && ist !== soll) ergebnis.fehler.push(`Bild ${n}.png weicht vom DLC-Original ab (SHA-256 ${ist.slice(0, 12)})`);
     out.bilder[n] = ist;

@@ -1,14 +1,17 @@
-// Rendert alle Bilder fuer die interaktive Karte nach Builds/karte-cache/img (WebP).
+// Rendert alle Bilder fuer die interaktive Karte nach <Cache-Ordner>/img (WebP), Cache-Ordner siehe cache.cjs
+// (Umgebungsvariable KARTE_CACHE, sonst Builds/karte-cache).
 // Welt (8 px je Feld, 25 Teile), Uebersicht (2 px), Orte (48 px), Nahaufnahmen der Orte in der Wildnis (24 px),
 // Innenraeume (48 px, Originalgroesse) und Dungeons (24 px).
-// Aufruf: node render_all.cjs [--neu]   (ohne --neu werden vorhandene Bilder behalten)
+// Aufruf: node render_all.cjs [--neu] [--port 8461] [--cdp 9341]   (ohne --neu werden vorhandene Bilder behalten)
 const fs = require('fs');
 const path = require('path');
 const { start } = require('./renderer.cjs');
 const data = require('./extract.cjs');
 
-const OUT = path.join(__dirname, '../../Builds/karte-cache/img');
+const OUT = path.join(require('./cache.cjs'), 'img');
 const NEU = process.argv.includes('--neu');
+const opt = (n, d) => { const i = process.argv.indexOf(n); return i > 1 ? +process.argv[i + 1] : d; };
+const PORT = opt('--port', 8461), CDP = opt('--cdp', 9341);   // Server- und Chrome-Port (bei parallelen Laeufen eigene Ports)
 const K = 200, R = 12, COLS = 5;
 const WORLD_PX = 8, TOWN_PX = 48, CROP_PX = 24, INNER_PX = 48, DUNGEON_PX = 24, OVER_PX = 2;
 const Q = 0.8;
@@ -33,7 +36,7 @@ function pieces(x, y, w, h) {
 }
 
 (async () => {
-  const r = await start();
+  const r = await start({ port: PORT, cdp: CDP });
   const t0 = Date.now();
   const log = s => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${s}`);
   async function worldImage(name, x, y, w, h, px) {

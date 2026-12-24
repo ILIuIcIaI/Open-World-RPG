@@ -3,12 +3,17 @@
 // danach wird jede Weltkarte betreten. Geprüft wird jedes Ereignis mit Selbstschalter (Truhen, Funde, Geschenk-Katzen):
 // hat es einen Partner im alten Stand (gleiche Nummer oder Notiz <Altnummer:Karte,Nr>, Tabelle welt_nummern.json) und war
 // der Partner geöffnet, steht es offen (Schalter an, letzte Seite), sonst zu (Schalter aus, erste Seite).
-//   alle  Commit decc592 (veröffentlichter Stand): alle Truhen, Funde und Geschenk-Katzen der Weltkarten geöffnet
-//   teil  Commit decc592: nur 13/28 (über die Kartengrenze nach 18/52), 7/3 (gleiche Nummer) und 8/19 (Geschenk-Katze)
-//   zs1   Zwischenstand 1 (nie veröffentlicht): alle samt Fund 20/61 (Eintrag „dazu“ in welt_nummern.json)
+// Veröffentlicht ist nur v0.1 (Commit bc0bfcf). Bezugsstand der Tabelle ist Commit decc592 (nie veröffentlicht, gleiche Versions-ID
+// 58569641 wie v0.1, auf Karte 14 aber schon die neuen Nummern).
+//   alle     Commit decc592: alle Truhen, Funde und Geschenk-Katzen der Weltkarten geöffnet
+//   teil     Commit decc592: nur 13/28 (über die Kartengrenze nach 18/52), 7/3 (gleiche Nummer) und 8/19 (Geschenk-Katze)
+//   zs1      Zwischenstand 1 (nie veröffentlicht): alle samt Fund 20/61 (Eintrag „dazu“ in welt_nummern.json)
+//   v01      v0.1: alle geöffnet. Auf Karte 14 trugen die sechs Truhen dort die Nummern 3–8 (heute 4–9); WeltNahtlos.js rückt die
+//            Schalter beim Laden um eins (Versions-ID 58569641 und Truhe 14/9 zu). Zuordnung im Test über Karte, Name und Platz.
+//   v01teil  v0.1: Truhen 14/3, 14/5, 14/8 (heute 14/4, 14/6, 14/9), dazu 13/28, 7/3 und 8/19; auf Karte 14 gespeichert
 //   dazu ein neues Spiel: alles zu.
-// Die Spielstände sind einmal im jeweiligen alten Stand angelegt worden (neues Spiel, Selbstschalter A gesetzt, gespeichert) und
-// liegen im MV-Format bei, so braucht der Test keinen alten Projektordner. Lautlos: Headless-Chrome mit --mute-audio, im Spiel
+// Die Spielstände sind einmal im jeweiligen alten Stand angelegt worden (neues Spiel, Selbstschalter A gesetzt, gespeichert; v01 und
+// v01teil mit der veröffentlichten v0.1-HTML) und liegen im MV-Format bei, so braucht der Test keinen alten Projektordner. Lautlos: Headless-Chrome mit --mute-audio, im Spiel
 // sofort AudioManager.masterVolume = 0. Chrome-Profil im TEMP-Ordner, wird am Ende gelöscht.
 // Aufruf: node t_nummern.cjs [ausgabeordner]      (Port 8541, CDP 9441; TN_PORT / TN_CDP)
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), { spawn } = require('child_process');
@@ -56,8 +61,15 @@ const HELFER = `window.__T = {
   const refAlle = Object.values(REF.karten).reduce((s, k) => s + k.selbst.length, 0);
   pruefe('Spielstand „alle“ (decc592) = Bezugsstand von welt_nummern.json', SP.alle.schalter.length === refN && SP.alle.schalter.every(s => !istDazu(s[0], s[1]) && inRef(s)), `${SP.alle.schalter.length} Ereignisse mit Selbstschalter, Tabelle ${refN}`);
   pruefe('Spielstand „zs1“ (Zwischenstand 1) = Tabelle samt „dazu“', SP.zs1.schalter.length === refAlle && SP.zs1.schalter.every(inRef), `${SP.zs1.schalter.length} Ereignisse, Tabelle ${refAlle}`);
+  // v0.1: Nummer im Bezugsstand über Karte, Name und Platz ([Karte, Nr, Name, x, y] -> "Karte,Nr" in decc592)
+  const heute = ([m, , name, x, y]) => { const r = (REF.karten[m] || { selbst: [] }).selbst.find(s => s[1] === name && s[2] === x && s[3] === y); return r ? m + ',' + r[0] : null; };
+  const v01Heute = SP.v01.schalter.map(heute);
+  const verschoben = SP.v01.schalter.map((s, i) => [s, v01Heute[i]]).filter(([s, h]) => h && h !== s[0] + ',' + s[1]).map(([s, h]) => `${s[0]}/${s[1]} -> ${h.replace(',', '/')}`);
+  pruefe('Spielstand „v01“ (v0.1) = Bezugsstand ohne „dazu“, nur über den Platz zugeordnet', SP.v01.versionId === 58569641 && v01Heute.every(Boolean) && new Set(v01Heute).size === refN,
+    `${SP.v01.schalter.length} Ereignisse, Versions-ID ${SP.v01.versionId}, andere Nummer als heute: ${verschoben.join(', ') || '-'}`);
+  pruefe('v0.1 weicht nur auf Karte 14 ab: Nr. 3–8 sind heute 4–9', verschoben.join() === [3, 4, 5, 6, 7, 8].map(n => `14/${n} -> 14/${n + 1}`).join(), verschoben.join(', '));
   const neuVersion = JSON.parse(fs.readFileSync(path.join(PROJ, 'data/System.json'), 'utf8')).versionId;
-  pruefe('Alte Spielstände haben eine andere Versions-ID als das Projekt', [SP.alle, SP.teil, SP.zs1].every(s => s.versionId !== neuVersion), `alt ${SP.alle.versionId}/${SP.zs1.versionId}, Projekt ${neuVersion}`);
+  pruefe('Alte Spielstände haben eine andere Versions-ID als das Projekt', [SP.alle, SP.teil, SP.zs1, SP.v01, SP.v01teil].every(s => s.versionId !== neuVersion), `alt ${SP.alle.versionId}/${SP.zs1.versionId}, Projekt ${neuVersion}`);
   // ---- Erwartung aus den Karten des Projekts ----
   const erwartung = {};   // mapId -> [{ id, name, partner: [m, id] | null }]
   for (let m = 1; m <= 25; m++) {
@@ -111,11 +123,14 @@ const HELFER = `window.__T = {
       return { offen, zu, falsch };
     };
     const nGesamt = Object.values(erwartung).flat().length;
+    const karte14 = "[3, 4, 5, 6, 7, 8, 9].map(function (n) { return $gameSelfSwitches.value([14, n, 'A']); })";   // Selbstschalter A 14/3-9
     const alle = new Set(SP.alle.schalter.map(([m, id]) => m + ',' + id));
     const a = await pruefLauf('alle geöffnet', 'alle', (m, id) => alle.has(m + ',' + id));
     const nPartner = Object.values(erwartung).flat().filter(w => w.partner && alle.has(w.partner.join(','))).length;
     pruefe('decc592 mit allen Truhen/Funden/Katzen: jedes Ereignis mit Partner offen, die übrigen zu', !a.falsch.length && a.offen === nPartner && a.zu === nGesamt - nPartner,
       `${a.offen} offen (Soll ${nPartner}), ${a.zu} zu (Soll ${nGesamt - nPartner})${a.falsch.length ? '; ' + a.falsch.slice(0, 8).join('; ') : ''}`);
+    const k0 = await ev(karte14);
+    pruefe('decc592 alle: Karte 14 nicht verschoben (Truhe 14/9 offen = Stand aus decc592)', JSON.stringify(k0) === JSON.stringify([false, true, true, true, true, true, true]), 'Nr. 3–9: ' + JSON.stringify(k0));
     const teil = new Set(SP.teil.schalter.map(([m, id]) => m + ',' + id));
     const tl = await pruefLauf('Teilstand', 'teil', (m, id) => teil.has(m + ',' + id));
     pruefe('decc592 mit 3 Schaltern (quer 13/28 -> 18/52, Truhe 7/3, Katze 8/19): genau diese offen', !tl.falsch.length && tl.offen === 3, `${tl.offen} offen, ${tl.zu} zu${tl.falsch.length ? '; ' + tl.falsch.slice(0, 6).join('; ') : ''}`);
@@ -128,6 +143,20 @@ const HELFER = `window.__T = {
       `${z.offen} offen (Soll ${zPartner}), ${z.zu} zu (Soll ${nGesamt - zPartner})${z.falsch.length ? '; ' + z.falsch.slice(0, 6).join('; ') : ''}`);
     const fund61 = await ev("$gameSelfSwitches.value([20, 61, 'A'])");
     pruefe('Fund 20/61 aus Zwischenstand 1 bleibt aufgehoben', fund61 === true, String(fund61));
+    // v0.1: Truhen 14/3-8 heißen heute 14/4-9 (Anpassung beim Laden in WeltNahtlos.js)
+    const v1 = new Set(SP.v01.schalter.map(heute));
+    const v = await pruefLauf('v0.1 alle geöffnet', 'v01', (m, id) => v1.has(m + ',' + id));
+    const vPartner = Object.values(erwartung).flat().filter(w => w.partner && v1.has(w.partner.join(','))).length;
+    pruefe('v0.1 mit allen Truhen/Funden/Katzen: jedes Ereignis mit Partner offen, die übrigen zu', !v.falsch.length && v.offen === vPartner && v.zu === nGesamt - vPartner,
+      `${v.offen} offen (Soll ${vPartner}), ${v.zu} zu (Soll ${nGesamt - vPartner})${v.falsch.length ? '; ' + v.falsch.slice(0, 8).join('; ') : ''}`);
+    const k1 = await ev(karte14);
+    pruefe('v0.1 alle: Karte 14 Nr. 4–9 offen, Nr. 3 (heute leer) gelöscht', JSON.stringify(k1) === JSON.stringify([false, true, true, true, true, true, true]), 'Nr. 3–9: ' + JSON.stringify(k1));
+    const vt = new Set(SP.v01teil.schalter.map(heute));
+    const t1 = await pruefLauf('v0.1 Teilstand', 'v01teil', (m, id) => vt.has(m + ',' + id));
+    pruefe('v0.1 mit 6 Schaltern (14/3, 14/5, 14/8 = heute 14/4, 14/6, 14/9; quer 13/28 -> 18/52; 7/3; 8/19): genau diese offen', !t1.falsch.length && t1.offen === 6,
+      `${t1.offen} offen, ${t1.zu} zu${t1.falsch.length ? '; ' + t1.falsch.slice(0, 6).join('; ') : ''}`);
+    const k2 = await ev(karte14);
+    pruefe('v0.1 Teilstand: auf Karte 14 offen genau Nr. 4, 6 und 9, keine Nachbartruhe', JSON.stringify(k2) === JSON.stringify([false, true, false, true, false, false, true]), 'Nr. 3–9: ' + JSON.stringify(k2));
     const n = await pruefLauf('neues Spiel', null, () => false);
     pruefe('Neues Spiel: alle Truhen, Funde und Katzen zu', !n.falsch.length && n.offen === 0 && n.zu === nGesamt, `${n.zu} zu (Soll ${nGesamt})${n.falsch.length ? '; ' + n.falsch.slice(0, 6).join('; ') : ''}`);
     pruefe('Keine Skriptfehler im Spiel', !errors.length, errors.slice(0, 3).join(' | '));

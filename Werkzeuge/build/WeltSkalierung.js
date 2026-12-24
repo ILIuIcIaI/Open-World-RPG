@@ -35,6 +35,7 @@
  * - Steuerkreuz (weit außen drücken = rennen), OK, Menü/Zurück und Vollbild liegen immer neben dem Bild,
  *   nie darauf: hochkant unter dem Bild, quer links und rechts davon. Das Bild wird nur so weit kleiner,
  *   wie die Tasten Platz brauchen. Tippen auf das Bild geht weiter wie bisher.
+ * - Auf dem Titelbild und beim Spielende ist die Menü-Taste ausgeblendet, dort tut Escape nichts.
  * - Optionen -> Bildschirm-Tasten schaltet die Tasten aus (dann füllt das Bild den ganzen Bildschirm).
  *
  * Für andere Plugins: WeltSkalierung.status() liefert die aktuelle Aufteilung. Bilder (Bild anzeigen)
@@ -388,6 +389,7 @@ var WeltSkalierung = WeltSkalierung || {};
             if (S.anstehend) S.anwenden();
             logoMitte(sc);
         }
+        try { tastenBeschriften(); } catch (e) { console.error(e); }   // Menü-Taste sofort passend zur neuen Szene (Titelbild: aus)
     };
 
     // Titel und Spielende: Bild wie bisher in der Mitte, dahinter eine gedämpfte, deckende Kopie für breite Fenster
@@ -703,10 +705,19 @@ var WeltSkalierung = WeltSkalierung || {};
         window.addEventListener('blur', alleLos);
         document.addEventListener('visibilitychange', function() { if (document.hidden) alleLos(); });
     }
-    var menueText = '';
+    // Titelbild und Spielende: Dort tut Escape nichts (MVs Titelauswahl hat keinen Abbruch, das Spielende wartet nur auf OK oder
+    // Tippen). Die Menü-Taste ist dort ausgeblendet; ihr Platz bleibt frei, Bild und übrige Tasten bleiben, wo sie sind.
+    var menueText = '', menueAus = null;
+    function menueOhneWirkung(sc) { return sc instanceof Scene_Title || sc instanceof Scene_Gameover; }
     function tastenBeschriften() {
         if (!tastenEl || tastenEl.style.display === 'none') return;
         var sc = SceneManager._scene, t = 'Zurück';
+        var aus = !!sc && menueOhneWirkung(sc);
+        if (aus !== menueAus) {
+            menueAus = aus;
+            if (aus) { taste('escape', false); menueEl.className = 'wt knopf menue'; }
+            menueEl.style.display = aus ? 'none' : '';
+        }
         if (sc instanceof Scene_Map && sc.isActive() && window.$gameMessage && !$gameMessage.isBusy() && !$gameMap.isEventRunning()) t = 'Menü';
         if (t !== menueText) { menueText = t; menueEl.textContent = t; }
         var v = istVollbild() ? 'Fenster' : 'Vollbild';

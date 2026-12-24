@@ -1,21 +1,24 @@
 # Siegelbund
 
-*Sechs Völker gegen die Nacht.* Ein klassisches Rollenspiel mit **einer großen, zusammenhängenden Welt**, gebaut mit **RPG Maker MV** (Version 1.6.3). Bis Version 0.1 hieß das Spiel „Open-World-RPG“; Ordner und Repository heißen weiter so.
+*Sechs Völker gegen die Nacht.* Ein klassisches Rollenspiel mit **einer großen, zusammenhängenden Welt**, gebaut mit **RPG Maker MV** (Version 1.6.3). Das Spiel ist auf Deutsch. Bis Version 0.1 hieß es „Open-World-RPG“; Ordner und Repository heißen weiter so.
 
 Im Norden wird das Gras grau. Jorin träumt vom Schattenturm, am Morgen schickt ihn die Älteste Berta los. Er findet Gefährten, sammelt die sechs Siegel der Völker und stellt sich im Schattenturm dem Schattenweber Morvak.
 
-![Die Welt von oben](Entwürfe/Welt-Gelaende.png)
+![Titelbild von Siegelbund](Bilder/Titel.jpg)
 
 ## Spielen
 
-Die fertigen Spiel-Dateien liegen unter **Releases**:
+Die fertigen Dateien liegen beim [**Release v0.2**](../../releases/tag/v0.2):
 
-- **Windows:** `Open-World-RPG-Windows-v0.1.zip` herunterladen, entpacken und `Game.exe` starten.
-- **Handy und Browser:** `Open-World-RPG-v0.1.html` herunterladen und öffnen. Es ist eine einzige Datei und läuft ohne Server und ohne Internet.
-- **Walkthrough-Video:** `Open-World-RPG-Walkthrough-v0.1.mp4` zeigt einen kompletten Durchlauf vom Start bis zum Ende, mit Ton.
-- **Interaktive Karte:** `Open-World-RPG-Karte-v0.1.html` herunterladen und im Browser öffnen. Sie zeigt alles, was im Spiel steckt (siehe unten).
-- **Vorab-Stand v0.2 (Zwischenstand 1):** Der Vorab-Release `v0.2-zwischenstand-1` bringt Musik und Umgebungsgeräusche. Die Handy-HTML gibt es dort in zwei Fassungen: `…-Handy-kompakt.html` (etwa 56 MB, mit den offiziell komprimierten Klängen aus dem RPG Maker) und `…-Originalklang.html` (etwa 135 MB). Dazu kommt die Windows-Version als ZIP. Alte Releases bleiben unverändert stehen.
-- **Stand im Repository (noch in keinem Release):** Zusätzlich zu Zwischenstand 1 kommen Tiefe, gemütliche Innenräume, die Geschichte mit dem neuen Namen „Siegelbund“, Kampf in Seitenansicht und die frei skalierbare Browser-Fassung dazu. Damit sind alle Punkte der Wunschliste für v0.2 umgesetzt. Spielstände aus Zwischenstand 1 laden weiter, geöffnete Truhen und aufgehobene Funde bleiben weg. Die Builds heißen dann `Siegelbund-0.2.html` und `Siegelbund-0.2-Windows`.
+| Wofür | Datei | Größe |
+|---|---|---|
+| **Windows:** entpacken und `Game.exe` starten | `Siegelbund-Windows-v0.2.zip` | etwa 265 MB |
+| **Handy und Browser**, kleine Fassung mit den offiziell komprimierten Klängen aus dem RPG Maker | `Siegelbund-v0.2-Handy-kompakt.html` | etwa 63 MB |
+| **Handy und Browser** mit Originalklang | `Siegelbund-v0.2-Originalklang.html` | etwa 154 MB |
+| **Interaktive Karte:** zeigt alle Orte, Häuser, Figuren, Truhen und Gegner (siehe unten) | `Siegelbund-Karte-v0.2.html` | etwa 52 MB |
+| **Walkthrough-Video:** ein kompletter Durchlauf mit Ton und Kapiteln (kommt kurz nach dem Release dazu) | `Siegelbund-Walkthrough-v0.2.mp4` | |
+
+Jede HTML-Datei ist eine einzige Datei: herunterladen, im Browser öffnen, fertig. Sie läuft ohne Server und ohne Internet. Spielstände aus v0.1 laden weiter. Ältere Releases bleiben unverändert stehen, zum Beispiel [v0.1](../../releases/tag/v0.1).
 
 Steuerung am PC: Pfeiltasten zum Laufen, Umschalt zum Rennen, Enter oder Leertaste zum Sprechen und Untersuchen, Esc für das Menü.
 
@@ -58,7 +61,7 @@ Ab v0.2 in der Browser- und Handy-Fassung:
 
 ## Interaktive Karte
 
-Die Karte ist eine einzige HTML-Datei und läuft ohne Internet, am PC und auf dem Handy. Sie wird direkt aus den Spieldaten erzeugt. Darin stecken alle 1230 Ereignisse des Spiels, ohne Ausnahme.
+Die Karte ist eine einzige HTML-Datei und läuft ohne Internet, am PC und auf dem Handy. Sie wird direkt aus den Spieldaten erzeugt. Darin stecken alle 1472 Ereignisse des Spiels, ohne Ausnahme, auch die Gespräche während der Kämpfe.
 
 - **Welt:** Man sieht die ganze Welt von oben und kann in die Dörfer hineinzoomen. Die Dörfer sind in Originalgröße gezeichnet.
 - **Häuser:** Ein Klick auf ein Haus zeigt, was es bietet. „Hineingehen“ öffnet den Innenraum mit allen Bewohnern.
@@ -72,23 +75,29 @@ Die Bilder zeichnet der Kartencode des RPG Maker selbst. Ein Vergleich mit Bilds
 
 ## Bilder
 
-| Lindenfeld | Möwenkap | Moorwinkel |
+| Kampf in Seitenansicht | Gasthaus „Zur Linde“ | Felsenhall mit Oberstadt |
 |---|---|---|
-| ![Lindenfeld](Entwürfe/Lindenfeld-Dorf.png) | ![Möwenkap](Entwürfe/Moewenkap-Dorf.png) | ![Moorwinkel](Entwürfe/Moorwinkel-Dorf.png) |
+| ![Kampf](Bilder/Kampf.jpg) | ![Gasthaus](Bilder/Gasthaus.jpg) | ![Felsenhall](Bilder/Felsenhall.jpg) |
 
-Alle acht Orte im Überblick:
+| Möwenkap am Hafen | Frostwacht im Schnee | Die ganze Welt |
+|---|---|---|
+| ![Möwenkap](Bilder/Moewenkap.jpg) | ![Frostwacht](Bilder/Frostwacht.jpg) | ![Die Welt von oben](Bilder/Welt.jpg) |
 
-![Alle Orte](Entwürfe/Alle-Orte.png)
+Alle acht Orte von oben. Oben: Lindenfeld, Möwenkap, Sylvenheim, Felsenhall. Unten: Oase Sahir, Frostwacht, Moorwinkel, Kreuzweg.
+
+![Alle Orte](Bilder/Alle-Orte.jpg)
 
 ## Inhalt des Repositorys
 
 | Ordner | Inhalt |
 |---|---|
-| `Projekt/` | Das RPG-Maker-MV-Projekt. Im RPG Maker über *Datei → Projekt öffnen* die Datei `Projekt/Game.rpgproject` öffnen. |
+| `Projekt/` | Das RPG-Maker-MV-Projekt. Im RPG Maker über *Datei → Projekt öffnen* die Datei `Projekt/Game.rpgproject` öffnen. Vorher einmal die fünf fehlenden Bilder holen (siehe „Selbst bauen“), sonst hält das Spiel auf der ersten Weltkarte an. |
 | `Werkzeuge/world/` | Node.js-Skripte, die Datenbank, Welt, Orte, Innenräume und Dungeons erzeugen, dazu Prüf- und Testskripte. |
 | `Werkzeuge/build/` | Erzeugt die Handy-HTML und die Windows-Version. |
 | `Werkzeuge/karte/` | Erzeugt die interaktive Karte aus den Spieldaten und prüft sie. |
-| `Entwürfe/` | Weltkarten-Entwürfe und Übersichtsbilder der Orte. |
+| `Bilder/` | Bilder aus dem Spiel für diese Seite (v0.2). |
+| `Entwürfe/` | Weltkarten-Entwürfe und Bilder der ersten Fassung (v0.1). |
+| `Planung/` | Arbeitspapiere zu v0.2. |
 | `STAND.md` | Entscheidungen, Aufbau und offene Ideen. |
 | `MESSUNG.md` | Messwerte zur nahtlosen Welt (Ladezeit, Wechsel der Teilkarten). |
 | `CHANGELOG.md` | Was sich von Version zu Version geändert hat. |
@@ -120,6 +129,7 @@ Die Welt wird komplett von Skripten erzeugt. Achtung: Ein neuer Lauf überschrei
 
 ```
 cd Werkzeuge/world
+node ../build/bild_dateien.cjs --kopieren    # zuerst: fünf Bilder aus dem DLC, ohne sie hält das Spiel an
 node db.mjs                          # Datenbank (Figuren, Gegner, Gegenstände)
 node gen_world.mjs                   # Welt, Orte, Innenräume, Dungeons, Geschichte
 node ../build/klang_dateien.cjs --kopieren   # benutzte Original-Klänge ins Projekt
@@ -155,8 +165,9 @@ Interaktive Karte (stumm im Headless-Chrome gezeichnet):
 ```
 cd Werkzeuge/karte
 node render_all.cjs      # alle Kartenbilder (WebP) nach Builds/karte-cache
-node assemble.cjs ../../Builds/Open-World-RPG-Karte.html
-node verify.cjs          # Prüfung: jedes Ereignis, jedes Ziel, jedes Bild ist da
+node assemble.cjs ../../Builds/Siegelbund-Karte.html
+node verify.cjs          # Prüfung: jedes Ereignis, jedes Ziel, jedes Bild ist da, die Suche findet jeden Text
+node verify.cjs ../../Builds/Siegelbund-Karte.html --gegenprobe   # dieselbe Prüfung für eine fertige Karte, dazu die Probe, ob Fehler auffallen
 node compare_game.cjs    # Vergleich mit Bildschirmfotos aus dem echten Spiel
 ```
 
@@ -166,6 +177,6 @@ Ausnahmen:
 - Die Weltkarte im Spiel und ihre Markierung (`img/pictures/Weltkarte.png` und `Markierung.png`) zeichnen die Werkzeuge des Projekts, die Weltkarte verkleinert aus den RTP-Kacheln.
 - In der Handy-HTML sind die meisten Bilder zum Platzsparen ins WebP-Format umgewandelt: Kampfhintergründe, Animationen, das Titelbild und die beiden Hintergründe der Dungeon-Abgründe (DarkSpace1/2) verlustbehaftet, Tilesets, Figuren, Gesichter, Gegner, Bilder und der Sternenhimmel im Traum (StarlitSky) verlustfrei. Die Systembilder, einige Tilesets und die fünf Ebenenbilder der Tiefe bleiben PNG.
 - Die kompakte Handy-Fassung nutzt für Musik und Hintergrundklänge die offiziell komprimierten Fassungen aus dem RPG Maker („BaseResource_Compressed“).
-- Wolken, Nebel, Lichtbahnen und der dunkle Rand in Dungeons (`img/parallaxes`) sind unveränderte Bilder aus dem RPG-Maker-DLC „Parallax Resource Pack“ (BIT/O).
+- Wolken, Nebel, Lichtbahnen und der dunkle Rand in Dungeons (`img/parallaxes`) sind unveränderte Bilder aus dem RPG-Maker-DLC „Parallax Resource Pack“ (BIT/O). Im fertigen Spiel sind sie enthalten, im Repository fehlen sie, denn einzeln darf man sie nicht weitergeben. `node Werkzeuge/build/bild_dateien.cjs --kopieren` holt sie aus der eigenen RPG-Maker-Installation.
 
-©2015 KADOKAWA CORPORATION./YOJI OJIMA. Programm und Materialien des RPG Maker MV dürfen nicht aus dem Spiel herausgelöst, verändert oder anderweitig verwendet werden, auch nicht in eigenen Spielen.
+©Gotcha Gotcha Games Inc./YOJI OJIMA 2015. RPG MAKER ist eine Marke der Gotcha Gotcha Games Inc. Programm und Materialien des RPG Maker MV dürfen nicht aus dem Spiel herausgelöst, verändert oder anderweitig verwendet werden, auch nicht in eigenen Spielen.

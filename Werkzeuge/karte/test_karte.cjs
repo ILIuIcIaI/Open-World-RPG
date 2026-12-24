@@ -1,13 +1,16 @@
 // Stummer Test der fertigen Karten-HTML im Headless-Chrome: laden, Fehler sammeln, Ansichten fotografieren.
-// Aufruf: node test_karte.cjs <karte.html> <outDir> [breite hoehe]
+// Aufruf: node test_karte.cjs <karte.html> <outDir> [breite hoehe [schritte.cjs]] [--cdp 9342]
 const { spawn } = require('child_process');
 const path = require('path'); const os = require('os'); const fs = require('fs');
-const [html, outDir, W = '1400', H = '860'] = process.argv.slice(2);
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe', PORT = 9342;
+const args = process.argv.slice(2), ci = args.indexOf('--cdp');
+const PORT = ci >= 0 ? +args.splice(ci, 2)[1] : 9342;   // Chrome-Port (bei parallelen Laeufen einen eigenen waehlen)
+const [html, outDir, W = '1400', H = '860', STEPS] = args;
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(outDir, { recursive: true });
+let proc = null;   // eigener Chrome: wird auch bei einem Fehler beendet
 (async () => {
-  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(os.tmpdir(), 'owrpg-kt-' + Date.now())}`,
+  proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${path.join(os.tmpdir(), 'owrpg-kt-' + Date.now())}`,
     '--mute-audio', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
   let t = null; for (let i = 0; i < 60 && !t; i++) { await sleep(200); try { t = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); } catch (e) {} }
   const ws = new WebSocket(t.find(x => x.type === 'page').webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r));
@@ -26,8 +29,8 @@ fs.mkdirSync(outDir, { recursive: true });
   for (let i = 0; i < 300; i++) { await sleep(200); if (await ev('document.readyState === "complete" && !!document.querySelector("#panel h2")')) break; }
   console.log('geladen in', ((Date.now() - t0) / 1000).toFixed(1), 's');
   await sleep(2500); await shot('01-welt.png');
-  const steps = require(path.resolve(process.argv[6] || path.join(__dirname, 'test_steps.cjs')));
+  const steps = require(path.resolve(STEPS || path.join(__dirname, 'test_steps.cjs')));
   await steps({ ev, shot, click, sleep, send });
   console.log('Fehler:', logs.length ? '\n  ' + logs.join('\n  ') : 'keine');
   ws.close(); proc.kill(); process.exit(0);
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error(e); if (proc) proc.kill(); process.exit(1); });

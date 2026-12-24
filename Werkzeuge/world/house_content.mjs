@@ -33,6 +33,8 @@ const ORDER = ['auftrag', 'truhe', 'hinweis', 'heilen', 'lehre', 'auftrag', 'tau
 const DIRS = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
 const byDist = P => (P.ctx.dungeons || []).map(d => ({ ...d, dist: Math.hypot(d.mx - P.t.mx, d.my - P.t.my) })).filter(d => d.name !== 'Schattenturm').sort((a, b) => a.dist - b.dist);
 // Dungeon-Hinweis fuer Karten in Innenraeumen (interior_events.mjs): gleiche Logik wie das Angebot "hinweis"
+// Dungeon-Name mit Artikel am Satzanfang
+export const mitArtikel = n => ({ Sonnengrab: 'Das Sonnengrab', Schattenturm: 'Der Schattenturm', 'Versunkener Tempel': 'Der Versunkene Tempel' }[n] || 'Die ' + n);
 export function dungeonHint(P, i = 0) {
   const list = byDist(P), d = list[i % Math.max(1, list.length)];
   if (!d) return null;
@@ -75,7 +77,7 @@ export function makeFurnisher(P, E, { tier = 0, honey = false } = {}) {
       let where = 'Abseits der Wege stehen alte Gedenksteine. Lies sie!';
       if (d) { const a = Math.atan2(d.my - P.t.my, d.mx - P.t.mx), dir = DIRS[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
         const far = d.dist < 120 ? 'gar nicht weit' : d.dist < 260 ? 'einen guten Tagesmarsch' : 'viele Tage';
-        where = `${{ Sonnengrab: 'Das Sonnengrab', 'Versunkener Tempel': 'Der Versunkene Tempel' }[d.name] || 'Die ' + d.name} liegt im ${dir}, ${far} von hier.`; }
+        where = `${mitArtikel(d.name)} liegt im ${dir}, ${far} von hier.`; }
       const gift = [[IT.rauchkugel, 'Rauchkugel'], [IT.feuerbombe, 'Feuerbombe'], [IT.grHeiltrank, 'Großer Heiltrank']][(hint + tier) % 3];
       pages = [E.page({ image: { ...img, dir }, list: [...say(nm, own), ...say(nm, ['Ich war früher viel unterwegs.', where, 'Hier, das hat mir oft das Leben gerettet.']), E.se('Item3', 80), E.item(gift[0]), ...E.text([`\\C[3]${gift[1]}\\C[0] erhalten!`]), E.setSelf('A')] }),
         E.page({ image: { ...img, dir }, conditions: { selfSwitchValid: true, selfSwitchCh: 'A' }, list: say(nm, [where, 'Pass gut auf dich auf.']) })];

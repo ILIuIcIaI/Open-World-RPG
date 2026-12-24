@@ -2,7 +2,7 @@
 // Klaenge werden unveraendert eingebettet (Original-.m4a aus Projekt/audio, keine Neukodierung, Loop-Tags bleiben).
 // KLANG=kompakt: BGM, BGS und ME aus dlc/BaseResource_Compressed, falls vorhanden (kleinere Handy-Fassung).
 //   Vom Nutzer am 13.12.2026 freigegeben: Jeder Release bekommt beide Fassungen (kompakt und Originalklang).
-// Aufruf: node build_single.js <out.html> [Titel]      (fehlt ein Klang oder data/WeltKlang.json, bricht der Build mit FEHLEN ab)
+// Aufruf: node build_single.js <out.html> [Titel]      (fehlt ein Klang, ein benutztes Bild oder data/WeltKlang.json, bricht der Build mit FEHLEN ab)
 // Vorlage: "Das Haus am Moor"/Werkzeuge/house/build_single.js (Ladekreis- und $-Dateinamen-Korrekturen uebernommen)
 const fs = require('fs');
 const path = require('path');
@@ -17,7 +17,7 @@ if (!OUT) throw new Error('Zieldatei fehlt');
 const rd = (rel, enc) => fs.readFileSync(path.join(SRC, rel), enc);
 const safeScript = code => code.replace(/<\/script/gi, '<\\/script');
 const A = collect();
-if (A.fehlen.length) { console.log('FEHLEN:', A.fehlen.join(', ')); process.exit(1); }
+if (A.fehlen.length) { console.log('FEHLEN:', A.fehlen.join(', ')); if (A.fehlen.hinweis) console.log(A.fehlen.hinweis); process.exit(1); }
 
 // ---------- Daten (Karten gepackt) ----------
 const data = {}, packed = {};
@@ -33,8 +33,15 @@ const CACHE = path.join(__dirname, '.cache'); fs.mkdirSync(CACHE, { recursive: t
 function convert(rel, ext, args) {
   const file = path.join(SRC, rel), st = fs.statSync(file);
   const out = path.join(CACHE, rel.replace(/[\/]/g, '_') + '.' + st.size + '.' + Math.floor(st.mtimeMs) + '.' + args.join('').replace(/[^a-z0-9]/gi, '') + ext);
-  if (!fs.existsSync(out)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, ...args, out]);
-  return fs.readFileSync(out);
+  // Erst unter eigenem Namen schreiben, dann umbenennen. Sonst liest ein zweiter Build, der gleichzeitig laeuft, das noch leere Bild
+  // (24.12.2026: Bild "Markierung" der Weltkarte mit 0 Bytes in der Handy-HTML). Nur ein vollstaendiges WebP zaehlt.
+  const ganz = f => { if (!fs.existsSync(f)) return null; const b = fs.readFileSync(f); return b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.readUInt32LE(4) + 8 === b.length ? b : null; };
+  const fertig = ganz(out); if (fertig) return fertig;
+  const halb = path.join(CACHE, `halb_${process.pid}_${path.basename(out)}`);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, ...args, halb]);
+  const buf = ganz(halb); if (!buf) throw new Error('WebP unvollstaendig: ' + rel);
+  try { fs.renameSync(halb, out); } catch (e) { fs.rmSync(halb, { force: true }); }   // ein anderer Build war schneller: sein Bild ist gleich
+  return buf;
 }
 const img = {}, bildArt = { verlustbehaftet: 0, verlustfrei: 0, png: 0 };
 // Bilder der Tiefe (data/WeltTiefe.json, Parallax Resource Pack) bleiben unveraendert: byte-gleiches PNG, keine Umwandlung
@@ -83,6 +90,9 @@ const font = rd('fonts/mplus-1m-regular.ttf').toString('base64');
 const FFLATE = process.env.FFLATE || path.join(__dirname, 'vendor', 'fflate.umd.js');
 if (!fs.existsSync(FFLATE)) { console.log('FEHLEN: fflate nicht gefunden: ' + FFLATE + ' (Pfad mit FFLATE=... angeben)'); process.exit(1); }
 const fflate = fs.readFileSync(FFLATE, 'utf8');
+// Die MIT-Lizenz verlangt, dass ihr Text jeder Kopie beiliegt: er steht als Kommentar vor der Bibliothek in der HTML.
+const fflateLizenz = (t => t.slice(t.indexOf('MIT License')).trim())(fs.readFileSync(path.join(__dirname, 'vendor', 'fflate-LICENSE.txt'), 'utf8').replace(/\r\n/g, '\n'));
+if (!/^MIT License\n\nCopyright \(c\)/.test(fflateLizenz) || fflateLizenz.includes('*/')) { console.log('FEHLER: Lizenztext von fflate nicht erkannt'); process.exit(1); }
 const engine = ['js/libs/pixi.js', 'js/libs/pixi-tilemap.js', 'js/libs/pixi-picture.js', 'js/libs/fpsmeter.js', 'js/libs/lz-string.js',
   'js/libs/iphone-inline-video.browser.js', 'js/rpg_core.js', 'js/rpg_managers.js', 'js/rpg_objects.js', 'js/rpg_scenes.js', 'js/rpg_sprites.js', 'js/rpg_windows.js'];
 const patch = `
@@ -151,7 +161,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 </head>
 <body>
 `);
-parts.push(`<script>\n${safeScript(fflate)}\n</script>\n`);
+parts.push(`<script>\n/*! fflate (https://github.com/101arrowz/fflate)\n${fflateLizenz}\n*/\n${safeScript(fflate)}\n</script>\n`);
 for (const f of engine) parts.push(`<script>\n${safeScript(rd(f, 'utf8'))}\n</script>\n`);
 parts.push(`<script>\nwindow.__EMBED = ${safeScript(JSON.stringify({ data, packed, img, audio }))};\n</script>\n`);
 parts.push(`<script>\n${patch}\n</script>\n`);

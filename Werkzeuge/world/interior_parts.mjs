@@ -247,10 +247,12 @@ export const AUSHANG = {
   kreuz: ['Gesucht: Begleitschutz bis Felsenhall.', 'Zu verkaufen: ein gutmütiges Pferd. Fragt den Stallmeister.']
 };
 AUSHANG.zelt = AUSHANG.sand;
+// Blick von der Galerie nach unten: Genannte Figuren muessen unten stehen, nicht oben neben dem Spieler (check_innen.mjs G8).
+// Lindenfeld: Haendlerin Ilka steht oben, darum der Reisende am Tisch; Felsenhall: Bergmann Thrak steht oben, unten nur Wirt Gorm.
 export const BRUESTUNG = {
-  gruen: ['Unten klappern Krüge, im Kamin knackt das Holz.', 'Hilde lacht über einen Witz der Händlerin.'],
-  wald: ['Zwischen Moos und Laternen summt unten jemand ein Lied.', 'Ranken hängen vom Geländer.'],
-  berg: ['Unten stoßen Bergleute mit schweren Krügen an.', 'Die Feuerschalen tauchen alles in rotes Licht.'],
+  gruen: ['Unten klappern Krüge, im Kamin knackt das Holz.', 'Hilde lacht über einen Witz des Reisenden.'],
+  wald: ['Zwischen Blumen und Laternen summt jemand ein Lied.', 'Am Kamin döst eine Katze.'],
+  berg: ['Unten füllt Gorm schwere Krüge mit Bier.', 'Die Feuerschalen tauchen alles in rotes Licht.'],
   nord: ['Von oben siehst du das Feuer in der Mitte der Halle.', 'Rauch zieht durch das Dachloch hinaus in die Kälte.'],
   kreuz: ['Unten spielt der Barde, an den Tischen wird gefeilscht.', 'Hier oben ist es ruhiger.']
 };

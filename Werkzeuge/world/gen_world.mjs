@@ -63,7 +63,7 @@ const weltKarten = chunks.map((c, idx) => {
     if (!inCore || nearBorder) for (const pg of e.pages) { pg.moveType = 0; }
     map.events.push(e);
   }
-  // Feste Nummern fuer Truhen, Funde und Geschenk-Katzen gegenueber dem veroeffentlichten Stand (alte Spielstaende, welt_nummern.mjs)
+  // Feste Nummern fuer Truhen, Funde und Geschenk-Katzen gegenueber dem Bezugsstand decc592 (alte Spielstaende, welt_nummern.mjs)
   const nr = stabileNummern(map, id);
   if (nr) for (const k of Object.keys(nummern)) nummern[k] += nr[k];
   map.encounterList = [];   // sichtbare Gegner statt Zufallsbegegnungen (siehe enemies.mjs)

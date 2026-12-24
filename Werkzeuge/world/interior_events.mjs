@@ -2,7 +2,7 @@
 // finishRooms laeuft in towns.mjs apply() direkt nach script.build: Die Ereignisse der Ortsskripte behalten ihre IDs,
 // neue Ereignisse kommen hinten dazu, in fester Reihenfolge: Galerie-Truhe, Bruestung, Untersuchen, Deko, Tier.
 import * as E from './events.mjs';
-import { dungeonHint } from './house_content.mjs';
+import { dungeonHint, mitArtikel } from './house_content.mjs';
 
 const DEKO_TITEL = { kaminfeuer: 'Kaminfeuer', glut: 'Glut', eisfeuer: 'Blaue Flamme', grossfeuer: 'Feuer', leuchter: 'Leuchter', wandlampe: 'Wandlampe',
   wandfackel: 'Fackel', standlaterne: 'Laterne', kerzenstaender: 'Kerzen', feuerschale: 'Feuerschale' };
@@ -32,7 +32,7 @@ export function finishRooms(P) {
       let lines = l.lines;
       if (lines && lines[0] === '@karte') {
         const d = dungeonHint(P, l.y + l.x);
-        lines = d ? ['Eine Karte der Gegend. Jemand hat mit Rötel einen Ort markiert:', `Die ${d.name} liegt im ${d.dir}, ${d.far} von hier.`]
+        lines = d ? ['Eine Karte der Gegend. Jemand hat mit Rötel einen Ort markiert:', `${mitArtikel(d.name)} liegt im ${d.dir}, ${d.far} von hier.`]
           : ['Eine Karte der Gegend.', 'Abseits der Wege stehen alte Gedenksteine. Lies sie!'];
       }
       add(E.ev(l.x, l.y, 'Untersuchen: ' + l.titel, E.page({ priority: 1, trigger: 0, image: l.image || null, stepAnime: !!l.anim, walkAnime: false, dirFix: true, list: E.text(lines) })));

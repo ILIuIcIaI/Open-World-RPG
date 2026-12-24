@@ -12,7 +12,9 @@ function collect() {
   const mapIds = infos.filter(Boolean).map(m => m.id);
   const data = fs.readdirSync(path.join(SRC, 'data')).filter(f => f.endsWith('.json')).filter(f => { const m = f.match(/^Map(\d{3})\.json$/); return !m || mapIds.includes(+m[1]); });
   const img = new Set(), audio = { bgm: new Set(), bgs: new Set(), me: new Set(), se: new Set() };
-  const addImg = (folder, name) => { if (name && exists(`img/${folder}/${name}.png`)) img.add(`img/${folder}/${name}.png`); };
+  // Ein benutztes Bild, das nicht da ist, wird gemerkt: Das Spiel hielte dort mit "Loading Error" an, darum bricht jeder Build ab.
+  const fehlendeBilder = new Set();
+  const addImg = (folder, name) => { if (name) { const rel = `img/${folder}/${name}.png`; (exists(rel) ? img : fehlendeBilder).add(rel); } };
   for (const f of fs.readdirSync(path.join(SRC, 'img/system'))) if (f.endsWith('.png')) img.add('img/system/' + f);
   for (const f of fs.readdirSync(path.join(SRC, 'img/characters'))) if (f.endsWith('.png')) img.add('img/characters/' + f);
   for (const f of fs.readdirSync(path.join(SRC, 'img/pictures'))) if (f.endsWith('.png')) img.add('img/pictures/' + f);
@@ -75,14 +77,22 @@ function collect() {
   if (exists('data/WeltKlang.json')) { const wk = json('data/WeltKlang.json'); for (const k of Object.keys(audio)) for (const n of (wk.audio || {})[k] || []) audio[k].add(n); }
   for (const k of Object.keys(audio)) audio[k].delete('');
   // Plugin WeltTiefe (Tiefe, v0.2 Punkt 3): Bilder aus dem Parallax Resource Pack, byte-gleich (Werkzeuge/build/bild_dateien.cjs)
-  if (exists('data/WeltTiefe.json')) for (const n of Object.keys(json('data/WeltTiefe.json').bilder || {})) addImg('parallaxes', n);
+  // Sie liegen nicht im Repository (.gitignore). Nach dem Klonen einmal holen: node Werkzeuge/build/bild_dateien.cjs --kopieren
+  // Genommen werden die Liste "bilder" und dazu jedes "bild", das eine Ebene nennt: genau diese Bilder laedt das Plugin.
+  const tiefe = [];
+  if (exists('data/WeltTiefe.json')) {
+    const ebenen = [], wt = JSON.parse(rd('data/WeltTiefe.json', 'utf8'), (k, v) => { if (k === 'bild') ebenen.push(v); return v; });
+    tiefe.push(...Object.keys(wt.bilder || {}), ...ebenen);
+  }
+  for (const n of tiefe) addImg('parallaxes', n);
   // Plugins
   const pluginsJs = rd('js/plugins.js', 'utf8');
   const plugins = JSON.parse(pluginsJs.slice(pluginsJs.indexOf('['), pluginsJs.lastIndexOf(']') + 1));
   // Pflichtdateien: Ohne data/WeltKlang.json liefe das Spiel nur im Notbetrieb (Field1, keine Gebietsmusik), darum bricht
   // jeder Build mit FEHLEN ab, solange das Plugin WeltKlang aktiv ist (Nachbesserung 3, 15.12.2026)
-  const fehlen = [];
+  const fehlen = [...fehlendeBilder];
   if (plugins.some(p => p.status && p.name === 'WeltKlang') && !exists('data/WeltKlang.json')) fehlen.push('data/WeltKlang.json');
+  if (tiefe.some(n => fehlendeBilder.has(`img/parallaxes/${n}.png`))) fehlen.hinweis = 'Die Bilder der Tiefe (Parallax Resource Pack) liegen nicht im Repository. Holen: node Werkzeuge/build/bild_dateien.cjs --kopieren';
   return { SRC, sys, data, img: [...img], audio, plugins: plugins.filter(p => p.status), mapIds, fehlen };
 }
 module.exports = { collect, SRC };

@@ -185,10 +185,10 @@ var WeltNahtlos = WeltNahtlos || {};
         WeltNahtlos.swap(n, -dcx * K, -dcy * K);
     };
 
-    // Alte Spielstaende: Truhen und Funde, die seit dem veroeffentlichten Stand auf eine andere Teilkarte gerueckt sind,
-    // tragen die Notiz <Altnummer:Karte,Nr> (gen_world.mjs, welt_nummern.mjs). War dort im Spielstand der Selbstschalter A an
-    // (geoeffnet, aufgehoben), gilt das jetzt fuer das neue Ereignis. Die alte Nummer bleibt auf ihrer Karte leer, ein neues
-    // Spiel setzt sie nie.
+    // Alte Spielstaende: Truhen und Funde, die seit v0.1 bzw. Commit decc592 (Bezugsstand von welt_nummern.json) auf eine andere
+    // Teilkarte gerueckt sind, tragen die Notiz <Altnummer:Karte,Nr> (gen_world.mjs, welt_nummern.mjs). War dort im Spielstand der
+    // Selbstschalter A an (geoeffnet, aufgehoben), gilt das jetzt fuer das neue Ereignis. Die alte Nummer bleibt auf ihrer Karte
+    // leer, ein neues Spiel setzt sie nie.
     var _setupEvents = Game_Map.prototype.setupEvents;
     Game_Map.prototype.setupEvents = function() {
         if (WeltNahtlos.isWorldMap(this._mapId) && $dataMap && $dataMap.events) {
@@ -203,6 +203,29 @@ var WeltNahtlos = WeltNahtlos || {};
             }
         }
         _setupEvents.call(this);
+    };
+
+    // Alte Spielstaende aus v0.1 (veroeffentlicht, Commit bc0bfcf): Auf Karte 14 trugen die sechs Truhen die Nummern 3-8, seit
+    // Commit decc592 tragen sie 4-9 (Nr. 9 war in v0.1 ein Gegnernest ohne Selbstschalter, Nr. 3 ist heute leer). Beim Laden
+    // ruecken ihre Selbstschalter A um eins nach hinten, von hinten her, damit nichts ueberschrieben wird.
+    // Erkennung: Versions-ID 58569641 und Truhe 14/9 zu. Dieselbe Versions-ID tragen auch die nie veroeffentlichten Staende bis
+    // decc592 und die Testfassungen von Zwischenstand 1, dort aber schon mit den neuen Nummern; ist 14/9 offen, bleibt alles, wie
+    // es ist. Grenzfall: Ein solcher nie veroeffentlichter Stand mit geschlossener Truhe 14/9 wird wie v0.1 behandelt.
+    // Nach dem naechsten Speichern traegt der Stand die neue Versions-ID und wird nicht noch einmal verschoben.
+    var V01_VERSION = 58569641;
+    var _extractSaveContents = DataManager.extractSaveContents;
+    DataManager.extractSaveContents = function(contents) {
+        _extractSaveContents.apply(this, arguments);
+        try {
+            if ($gameSystem.versionId() === V01_VERSION && !$gameSelfSwitches.value([14, 9, 'A'])) {
+                for (var n = 9; n >= 4; n--) {
+                    $gameSelfSwitches.setValue([14, n, 'A'], $gameSelfSwitches.value([14, n - 1, 'A']));
+                }
+                $gameSelfSwitches.setValue([14, 3, 'A'], false);
+            }
+        } catch (e) {
+            console.error(e);
+        }
     };
 
     var _Scene_Map_start = Scene_Map.prototype.start;

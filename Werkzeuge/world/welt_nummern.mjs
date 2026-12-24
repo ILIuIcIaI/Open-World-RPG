@@ -1,4 +1,5 @@
-// Feste Ereignis-Nummern der Weltkarten (Map001-025) gegenueber dem veroeffentlichten Stand.
+// Feste Ereignis-Nummern der Weltkarten (Map001-025) gegenueber dem Bezugsstand decc592 (nie veroeffentlicht; veroeffentlicht
+// ist nur v0.1 = Commit bc0bfcf, mit denselben Nummern bis auf die Truhen auf Karte 14, siehe WeltNahtlos.js).
 //
 // Spielstaende merken sich geoeffnete Truhen, aufgehobene Funde und das Geschenk der ersten Katze eines Ortes als
 // Selbstschalter [Karte, Ereignis-Nummer, 'A']. Die Nummern vergibt gen_world.mjs der Reihe nach; jede Gelaendeaenderung
@@ -6,8 +7,8 @@
 // geoeffnete Truhen wieder zu und fremde Truhen offen.
 //
 // Zuordnung: welt_nummern.json haelt je Weltkarte die Ereignisse mit Selbstschalter aus dem Bezugsstand mit Nummer, Name
-// und Platz. Bezugsstand ist Commit decc592 (15.12.2026). Der Vorab-Release v0.2-zwischenstand-1 vom selben Tag wurde
-// nicht committet; seine Weltkarten gleichen decc592 bis auf einen Fund in Oase Sahir (Karte 20 Nr. 61), den --dazu
+// und Platz. Bezugsstand ist Commit decc592 (15.12.2026). Der Freeze v0.2-zwischenstand-1 vom selben Tag (nie veroeffentlicht)
+// wurde nicht committet; seine Weltkarten gleichen decc592 bis auf einen Fund in Oase Sahir (Karte 20 Nr. 61), den --dazu
 // aus einer Kopie jenes Projektstands uebernimmt (Liste "dazu" in der Tabelle, geprueft am 23.12.2026). Beim Schreiben einer Weltkarte bekommt jedes Ereignis
 // mit Selbstschalter die Nummer des naechstgelegenen gleichnamigen Ereignisses dieser Karte im Bezugsstand (eins zu eins,
 // die naechsten Paare zuerst). Alle anderen Ereignisse behalten ihre Reihenfolge und nehmen die freien Nummern, nie eine
