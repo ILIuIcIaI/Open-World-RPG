@@ -46,10 +46,10 @@ Alles liegt fertig beim [**Release v0.2**](https://github.com/ILIuIcIaI/Open-Wor
 | Datei | Größe | So geht es los |
 |---|--:|---|
 | 🖥️&nbsp;[**Windows**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Windows-v0.2.zip) | 265&nbsp;MB | ZIP entpacken und `Game.exe` doppelt anklicken. |
-| 📱&nbsp;[**Handy und Browser**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-v0.2-Handy-kompakt.html) | 63&nbsp;MB | Eine einzige Datei: herunterladen, im Browser öffnen, spielen. Das iPhone braucht dafür eine Zusatz-App, siehe „Hinweise zum Start“. |
-| 🎧&nbsp;[**Browser mit Originalklang**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-v0.2-Originalklang.html) | 154&nbsp;MB | Wie oben, aber mit der Musik in voller Qualität. Am besten am PC. |
-| 🗺️&nbsp;[**Interaktive Karte**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Karte-v0.2.html) | 52&nbsp;MB | Im Browser öffnen und durch die ganze Welt stöbern. Verrät alle Geheimnisse. |
-| 🎬&nbsp;[**Walkthrough-Video**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4) | 1,24&nbsp;GB | Das ganze Spiel von Anfang bis Ende: 98 Minuten mit Ton und 97 Kapiteln. Verrät die ganze Geschichte. |
+| 📱&nbsp;[**Handy und Browser**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-v0.2-Handy-kompakt.html) | 63&nbsp;MB | Eine einzige Datei: herunter&shy;laden, im Browser öffnen, spielen. Das iPhone braucht dafür eine Zusatz-App, siehe „Hinweise zum Start“. |
+| 🎧&nbsp;[**Browser mit Original&shy;klang**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-v0.2-Originalklang.html) | 154&nbsp;MB | Wie oben, aber mit der Musik in voller Qualität. Am besten am PC. |
+| 🗺️&nbsp;[**Inter&shy;aktive Karte**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Karte-v0.2.html) | 52&nbsp;MB | Im Browser öffnen und durch die ganze Welt stöbern. Verrät alle Geheim&shy;nisse. |
+| 🎬&nbsp;[**Walk&shy;through-Video**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4) | 1,24&nbsp;GB | Das ganze Spiel von Anfang bis Ende: 98 Minuten mit Ton und 97 Kapiteln. Verrät die ganze Ge&shy;schichte. |
 
 <details>
 <summary><b>Hinweise zum Start</b> (Windows-Warnung, iPhone, alte Spielstände)</summary>
@@ -97,9 +97,9 @@ Der Bauernsohn Jorin träumt vom Schattenturm. Am Morgen schickt ihn die Ältest
   <br><sub>Die ganze Welt von oben, gezeichnet mit den echten Grafiken des Spiels.</sub>
 </p>
 
-| 8 | 79 | 8 | 94 |
-|:-:|:-:|:-:|:-:|
-| Orte mit eigenem Stil | Häuser zum Betreten | Dungeons mit Wächtern | Truhen draußen in der Welt |
+<p align="center">
+  <b>8</b> Orte mit eigenem Stil · <b>79</b> Häuser zum Betreten · <b>8</b> Dungeons mit Wächtern · <b>94</b> Truhen draußen in der Welt
+</p>
 
 ### Acht Orte
 
@@ -133,7 +133,7 @@ Wolkenschatten ziehen über das Land, im Wald schimmert Licht, über dem Sumpf h
 <td width="33%" align="center" valign="top"><img src="Bilder/natur/Bruecke.webp" alt="Die Gruppe überquert einen Fluss auf einer Holzbrücke"><br><b>Über den Fluss</b></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="Bilder/natur/Klippen.webp" alt="Die Gruppe steigt einen Bergpfad mit Treppen zwischen Felsstufen hinauf"><br><b>Bergpfad bei Felsenhall</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/natur/Klippen.webp" alt="Die Gruppe steigt einen Bergpfad mit Treppen zwischen Felsstufen hinauf"><br><b>Berg&shy;pfad bei Felsen&shy;hall</b></td>
 <td width="33%" align="center" valign="top"><img src="Bilder/natur/Wueste.webp" alt="Alte Säulen, Knochen und Palmen im Wüstensand"><br><b>Ruinen in der Wüste</b></td>
 <td width="33%" align="center" valign="top"><img src="Bilder/natur/Strand.webp" alt="Ein Zelt mit Feuerstelle zwischen Palmen und Meer"><br><b>Lager am Strand</b></td>
 </tr>
@@ -145,14 +145,14 @@ Alle 79 Häuser sind von innen eingerichtet, jedes Volk hat seinen eigenen Stil.
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zur-Linde.webp" alt="Gasthaus mit Kamin, Klavier und gedecktem Tisch"><br><b>Gasthaus „Zur Linde“</b><br><sub>Lindenfeld</sub></td>
-<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Karawanserei.webp" alt="Karawanserei mit Wasserbecken, roten Teppichen und bunten Vorhängen"><br><b>Karawanserei</b><br><sub>Oase Sahir</sub></td>
-<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zum-Baeren.webp" alt="Langhaus mit großer offener Feuerstelle"><br><b>Langhaus „Zum Bären“</b><br><sub>Frostwacht</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zur-Linde.webp" alt="Gasthaus mit Kamin, Klavier und gedecktem Tisch"><br><b>Gast&shy;haus „Zur Linde“</b><br><sub>Linden&shy;feld</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Karawanserei.webp" alt="Karawanserei mit Wasserbecken, roten Teppichen und bunten Vorhängen"><br><b>Kara&shy;wan&shy;serei</b><br><sub>Oase Sahir</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zum-Baeren.webp" alt="Langhaus mit großer offener Feuerstelle"><br><b>Lang&shy;haus „Zum Bären“</b><br><sub>Frost&shy;wacht</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zum-Amboss.webp" alt="Schänke aus Stein mit Festtafel, Äxten und Schilden"><br><b>Bergschänke „Zum Amboss“</b><br><sub>Felsenhall</sub></td>
-<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Rasthaus-Kreuzweg.webp" alt="Rasthaus mit roten Teppichen, Klavier und langer Theke"><br><b>Großes Rasthaus</b><br><sub>Kreuzweg</sub></td>
-<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Moosbett.webp" alt="Rasthaus des Waldvolks aus Holz und Moosgrün"><br><b>Rasthaus „Moosbett“</b><br><sub>Sylvenheim</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zum-Amboss.webp" alt="Schänke aus Stein mit Festtafel, Äxten und Schilden"><br><b>Berg&shy;schänke „Zum Amboss“</b><br><sub>Felsen&shy;hall</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Rasthaus-Kreuzweg.webp" alt="Rasthaus mit roten Teppichen, Klavier und langer Theke"><br><b>Großes Rast&shy;haus</b><br><sub>Kreuz&shy;weg</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Moosbett.webp" alt="Rasthaus des Waldvolks aus Holz und Moosgrün"><br><b>Rast&shy;haus „Moos&shy;bett“</b><br><sub>Sylven&shy;heim</sub></td>
 </tr>
 </table>
 
@@ -160,10 +160,10 @@ Alle 79 Häuser sind von innen eingerichtet, jedes Volk hat seinen eigenen Stil.
 
 | | Klasse | |
 |---|---|---|
-| **Jorin**, der Bauernsohn | Held | Junger Bauer aus Lindenfeld. Mutig, manchmal zu schnell. |
-| **Selva**, Hüterin des Waldes | Magierin | Vom Waldvolk aus Sylvenheim. Spricht mit Bäumen. |
+| **Jorin**, der Bauern&shy;sohn | Held | Junger Bauer aus Linden&shy;feld. Mutig, manchmal zu schnell. |
+| **Selva**, Hüterin des Waldes | Magierin | Vom Waldvolk aus Sylven&shy;heim. Spricht mit Bäumen. |
 | **Brakka**, die Felsfaust | Raufbold | Vom Bergvolk aus Felsenhall. Lacht laut, schlägt härter. |
-| **Mira**, Stimme der Gezeiten | Heilerin | Vom Gezeitenvolk aus Möwenkap. Ruhig wie die See bei Ebbe. |
+| **Mira**, Stimme der Gezeiten | Heilerin | Vom Gezeiten&shy;volk aus Möwenkap. Ruhig wie die See bei Ebbe. |
 | **Fenn**, der Sandfuchs | Schurke | Vom Sandvolk aus der Oase Sahir. Knackt jedes Schloss. |
 
 Vier von ihnen kämpfen gleichzeitig. Wenn du übernachtest, erzählen die Gefährten nachts von sich. Wer neu dazukommt, ist mindestens auf Jorins Stufe.
@@ -186,14 +186,14 @@ Es gibt 42 Arten von Gegnern, darunter ein starker Wächter in jedem Dungeon. Al
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Feuersturm.webp" alt="Feuersäulen treffen einen Wurzeltroll"><br><b>Selvas Feuersturm</b></td>
-<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Frostdrache.webp" alt="Jorin greift in der Eisgrotte einen großen Drachen an"><br><b>Der Frostdrache</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Feuersturm.webp" alt="Feuersäulen treffen einen Wurzeltroll"><br><b>Selvas Feuer&shy;sturm</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Frostdrache.webp" alt="Jorin greift in der Eisgrotte einen großen Drachen an"><br><b>Der Frost&shy;drache</b></td>
 <td width="33%" align="center" valign="top"><img src="Bilder/kampf/Grossheilung.webp" alt="Grünes Licht heilt die ganze Gruppe"><br><b>Mira heilt alle</b></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Grabwaechterin.webp" alt="Befehlsmenü im Kampf gegen eine Schlangenfrau im Sonnengrab"><br><b>Die Grabwächterin</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Grabwaechterin.webp" alt="Befehlsmenü im Kampf gegen eine Schlangenfrau im Sonnengrab"><br><b>Die Grab&shy;wächterin</b></td>
 <td width="33%" align="center" valign="top"><img src="Bilder/kampf/Gewitter.webp" alt="Blitze treffen drei Gegner im Sumpf"><br><b>Gewitter über dem Moor</b></td>
-<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Eissturm.webp" alt="Eisspitzen treffen drei Skorpione"><br><b>Eissturm in der Wüste</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Eissturm.webp" alt="Eisspitzen treffen drei Skorpione"><br><b>Eis&shy;sturm in der Wüste</b></td>
 </tr>
 </table>
 
@@ -299,9 +299,9 @@ Das ganze Spiel von Anfang bis Ende: 98 Minuten mit Ton, Einblendungen und 97 Ka
 
 | | PC | Handy |
 |---|---|---|
-| Laufen | Pfeiltasten | Steuerkreuz |
-| Rennen | Umschalt halten | Steuerkreuz ganz außen drücken |
-| Sprechen, untersuchen | Enter oder Leertaste | OK oder aufs Bild tippen |
+| Laufen | Pfeil&shy;tasten | Steuer&shy;kreuz |
+| Rennen | Umschalt halten | Steuer&shy;kreuz ganz außen drücken |
+| Sprechen, unter&shy;suchen | Enter oder Leer&shy;taste | OK oder aufs Bild tippen |
 | Menü, zurück | Esc | Menü / Zurück |
 | Vollbild | F4 (im Browser auch F11) | Taste „Vollbild“, wenn der Browser es erlaubt |
 
