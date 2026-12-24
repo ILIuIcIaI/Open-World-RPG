@@ -5,7 +5,7 @@ const { start } = require('./renderer.cjs');
 const out = process.argv[2] || path.join(__dirname, '../../Builds/karte-test/vergleich');
 fs.mkdirSync(out, { recursive: true });
 // [Name, Karte, x, y]  (Karte 1-25 = Welt-Teilkarte, sonst Innenraum/Dungeon)
-const SPOTS = [['lindenfeld-start', 18, 47, 145], ['haus-weber', 37, 6, 5], ['gasthaus-linde', 31, 9, 6], ['bienenhoehle', 300, 24, 30], ['moewenkap-hafen', 24, 107, 60], ['frostwacht', 2, 104, 162]];
+const SPOTS = [['lindenfeld-start', 18, 47, 145], ['haus-weber', 37, 6, 8], ['gasthaus-linde', 31, 10, 12], ['gasthaus-galerie', 31, 10, 5], ['bienenhoehle', 300, 24, 30], ['moewenkap-hafen', 24, 107, 60], ['frostwacht', 2, 104, 162]];
 (async () => {
   const r = await start({ port: 8462, cdp: 9343 });
   await r.send('Emulation.setDeviceMetricsOverride', { width: 816, height: 624, deviceScaleFactor: 1, mobile: false });
@@ -15,13 +15,15 @@ const SPOTS = [['lindenfeld-start', 18, 47, 145], ['haus-weber', 37, 6, 5], ['ga
     for (let i = 0; i < 150; i++) { await r.sleep(200); try { if (await r.ev('!!(window.SceneManager && SceneManager._scene && SceneManager._scene.constructor === Scene_Title && SceneManager._sceneStarted)')) break; } catch (e) {} }
     await r.ev(`AudioManager.masterVolume = 0;
       Game_Event.prototype.updateSelfMovement = function () {};          // Figuren bleiben stehen
+      Game_CharacterBase.prototype.updateAnimation = function () {};     // Flammen und Lampen (Innenraeume v0.2) auf ihrem Bild wie in der Karte
+      if (window.WeltTiefe && WeltTiefe.aus) WeltTiefe.aus(true);       // Ebenen der Tiefe (Wolken, Nebel, Licht, dunkler Rand) aus: die Karte zeigt nur Kacheln und Figuren
       DataManager.setupNewGame(); $gameSwitches.setValue(16, true);       // Einleitung ueberspringen
       $gamePlayer.reserveTransfer(${mapId}, ${x}, ${y}, 2, 2); $gamePlayer.setTransparent(true);
       SceneManager.goto(Scene_Map); true`);
     for (let i = 0; i < 100; i++) { await r.sleep(200); if (await r.ev(`!!(SceneManager._scene.constructor === Scene_Map && SceneManager._sceneStarted && $gameMap.mapId() === ${mapId})`)) break; }
     await r.sleep(2500);
     // Wasser-Animation auf Bild 0 wie in der Karte
-    await r.ev(`SceneManager._scene._spriteset._tilemap.animationFrame = 0; SceneManager._scene._spriteset._tilemap.refresh(); true`);
+    await r.ev(`SceneManager._scene._spriteset._tilemap.animationFrame = 0; SceneManager._scene._spriteset._tilemap.refresh(); $gameMap.events().forEach(function (e) { e._pattern = e._originalPattern; }); true`);
     await r.sleep(300);
     const st = JSON.parse(await r.ev(`JSON.stringify({dx: $gameMap.displayX(), dy: $gameMap.displayY(), w: $gameMap.width(), h: $gameMap.height()})`));
     const shot = await r.send('Page.captureScreenshot', { format: 'png' });

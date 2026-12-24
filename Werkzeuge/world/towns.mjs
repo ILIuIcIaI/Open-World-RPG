@@ -1,14 +1,16 @@
 // Doerfer: werden in die Gesamtkarte gemalt (nahtlos, ohne eigene Aussenkarte). Innenraeume als eigene Karten.
-import { pruneFinds } from './town_cozy.mjs';
+import { pruneFinds, tiereAufBoden } from './town_cozy.mjs';
 import { A, B, C, A5, rng, emptyMap } from './lib.mjs';
 import { tiles } from './mcp.mjs';
-import { buildInterior } from './interiors.mjs';
+import { buildInterior, resetInteriors } from './interiors.mjs';
+import { finishRooms } from './interior_events.mjs';
 import * as E from './events.mjs';
 import { R, K, COLS } from './worldgen.mjs';
 import { TOWN_SCRIPTS } from './town_plans.mjs';
+import { terrasse, terrasseNach, ortKanten, ortRettung } from './tiefe_orte.mjs';   // --- Tiefe (Punkt 3), Orte ---
 
 let nextMapId = 31;
-export const interiorIndex = []; // {id, name, town}
+export const interiorIndex = []; // {id, name, town, type, variant}
 
 // Weltkoordinate (Gesamtkarte) -> Teilkarte + lokale Koordinate
 export function chunkPos(mx, my) {
@@ -22,6 +24,10 @@ export class TownPainter {
     this.ox = town.mx; this.oy = town.my;       // lokale (0,0) = Ortsmitte
     this.r = rng(town.mx * 31 + town.my);
     this.occupied = new Set(); this.doorSteps = new Set();
+    // Torgang der Gehege (town_cozy.mjs pen): Tor, Feld davor und die Innenspalte dahinter bleiben frei begehbar
+    // (Kleinigkeiten vor dem Release, 15.12.2026: Baumstamm, Figur oder Laterne darin sperrte Gärten und Hühnerhöfe)
+    this.torGang = new Set(); this.tore = [];
+    this.versetzt = [];   // [altes Feld, neues Feld] je Platzwahl (spot), die der Torgang verschoben hat
   }
   i(x, y) { return (this.oy + y) * this.w.w + this.ox + x; }
   g(x, y, z) { return this.w.get(this.ox + x, this.oy + y, z); }
@@ -37,7 +43,7 @@ export class TownPainter {
       this.ctx.ROAD[i] = 0;
     }
   }
-  ground(x, y, kind) { if (this.wet(x, y) || this.occupied.has(x + ',' + y)) return; this.s(x, y, 1, A(kind)); this.ctx.ROAD[this.i(x, y)] = 1; }
+  ground(x, y, kind) { if (this.wet(x, y) || this.occupied.has(x + ',' + y) || this.ctx.WALLK[this.i(x, y)] || this.ctx.ROAD[this.i(x, y)] === 3) return; this.s(x, y, 1, A(kind)); this.ctx.ROAD[this.i(x, y)] = 1; }
   lane(x0, y0, x1, y1, width = 2, kind = this.st.lane) {
     // Weg mit leichtem Schwung (L-Form, Ecke abgerundet)
     const pts = [];
@@ -51,7 +57,14 @@ export class TownPainter {
   }
   rectGround(x0, y0, w, h, kind) { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) this.ground(x, y, kind); }
   obj(x, y, id, block = true, z = 2) { if (this.g(x, y, z)) z = 3; this.s(x, y, z, id); if (block) this.mark(x, y); }
+  // Torgang (town_cozy.mjs pen): Trifft etwas Sperrendes ihn, entfaellt es; seine sperrenden Felder bleiben fuer die weitere
+  // Planung belegt wie bisher, so verschieben sich Zufall und uebrige Ortsgestaltung nicht (Kleinigkeiten vor dem Release)
+  imTorGang(x, y, felder) { return felder.some(([a, b]) => this.torGang.has((x + a) + ',' + (y + b))); }
+  torFrei(was, x, y, sperrend) { for (const [a, b] of sperrend) this.mark(x + a, y + b); (this.torLog ||= []).push(`${was} ${x},${y}`); }
+  baumAus(x, y, krone, stamm) { if (this.imTorGang(x, y, [[0, 0], [0, 1]])) return this.torFrei('Baum', x, y, [[0, 1]]); this.obj(x, y, B(krone), false); this.obj(x, y + 1, B(stamm)); }   // Palme, Tanne
   tree(x, y, big = true) { // Krone (x,y), Stamm darunter
+    const stamm = big ? [[0, 1], [1, 1]] : [[0, 1]];
+    if (this.imTorGang(x, y, [[0, 0], ...(big ? [[1, 0]] : []), ...stamm])) return this.torFrei('Baum', x, y, stamm);
     if (big) { this.obj(x, y, B(112), false, this.g(x, y, 2) ? 3 : 2); this.obj(x + 1, y, B(113), false, this.g(x + 1, y, 2) ? 3 : 2); this.obj(x, y + 1, B(120)); this.obj(x + 1, y + 1, B(121)); }
     else { this.obj(x, y, B(93), false); this.obj(x, y + 1, B(101)); }
   }
@@ -77,7 +90,8 @@ export class TownPainter {
   wet(x, y) { const g = this.g(x, y, 0); return g >= 2048 && g < 2816; }
   warnWet(what, x0, y0, w, h) {
     if (this.noWetWarn) return false; for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (this.wet(x, y)) { console.log(`  WARNUNG ${this.t.name}: ${what} bei ${x},${y} liegt auf Wasser`); return true; } return false; }
-  house({ x, y, w, roof = 3, roofKind = this.st.roof, wallKind = this.st.wall, door = Math.floor(w / 2), type = 'home', name = 'Haus', sign = 0, windows = true, interior = true, locked = null }) {
+  // key: Schluessel des Gebaeudes aus dem Ortsplan (z. B. 'inn', 'farmE'), fuer Klang-Ausnahmen in klang.mjs
+  house({ x, y, w, roof = 3, roofKind = this.st.roof, wallKind = this.st.wall, door = Math.floor(w / 2), type = 'home', name = 'Haus', sign = 0, windows = true, interior = true, locked = null, key = null, theme = null }) {
     const wallY = y + roof;
     this.warnWet(name, x, y, w, roof + 3);
     for (let yy = y; yy < y + roof + 2; yy++) for (let xx = x; xx < x + w; xx++) {
@@ -93,16 +107,21 @@ export class TownPainter {
     this.doorSteps.add(dx + ',' + (dy + 1));
     if (interior) {
       const id = nextMapId++;
-      const room = buildInterior(type, this.st.inside, id);
-      const map = emptyMap({ width: room.width, height: room.height, data: room.data, tilesetId: 3, displayName: name });
+      // gemuetliche Innenraeume (v0.2 Punkt 4): Rezept nach Typ, Volk, Ort und Name; theme = Angebot des Bewohners (furnish.peek)
+      const room = buildInterior({ type, style: this.st.inside, name, town: this.t.name, key, outerW: w, theme });
+      for (const p of room.problems) { console.log(`  FEHLER Innenraum ${this.t.name}: ${name}: ${p}`); process.exitCode = 1; }
+      const map = emptyMap({ width: room.width, height: room.height, data: room.data, tilesetId: 3, displayName: name, note: room.note });
       const out = chunkPos(this.ox + dx, this.oy + dy + 1);
       map.events.push(null);
       map.events = [null];
       const exitEv = E.door(room.exit.x, room.exit.y, out.mapId, out.x, out.y, 2, 'Ausgang');
       this.addMapEvent(map, exitEv);
       this.maps[id] = { map, name: `${this.t.name}: ${name}`, parentId: 0 };
-      interiorIndex.push({ id, name, town: this.t.name });
+      interiorIndex.push({ id, name, town: this.t.name, type, variant: room.variant });
       H.mapId = id; H.room = room; H.map = map;
+      (this.rooms ||= []).push(H);
+      // fuer klang.mjs: Innenraum, Ort, Typ und das Feld vor der Tuer (Gesamtkarten-Koordinaten)
+      (this.ctx.klangHaeuser ||= []).push({ mapId: id, ort: this.t.name, typ: type, key, name, tuer: { x: this.ox + dx, y: this.oy + dy + 1 }, feuer: room.feuer });
       // Tuer aussen: Anstossen = hinein
       const list = locked ? locked : [E.se('Open1', 70), E.transfer(id, room.entry.x, room.entry.y, 8)];
       this.worldEvent(dx, dy, E.ev(0, 0, name + ' Tür', E.page({ trigger: 1, priority: 1, list })));
@@ -114,19 +133,19 @@ export class TownPainter {
     const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const g = this.g(x + a, y + b, 0); return g >= 4352 && g < 5888; });
     const style = this.st.inside;
     const flowers = style === 'sand' ? [175, 187, 188] : style === 'nord' ? [152, 153, 163] : style === 'moor' ? [91, 187, 170] : [96, 97, 98, 99, 186];
-    const pots = style === 'nord' ? [147, 149, 151] : [77, 80, 81, 116];
+    const pots = style === 'nord' ? [144, 149, 164] : [77, 80, 81, 116];   // nord: Kasten, Fass, Stamm im Schnee (kein Brunnen 147, kein Grabstein 151)
     for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) {
       const i = this.i(x, y); if (!this.ctx.TOWN[i] || this.ctx.OCC[i] || this.ctx.ROAD[i]) continue;
       if (this.g(x, y, 1) || this.g(x, y, 2) || this.wet(x, y)) continue;
       const g0 = this.g(x, y, 0); if (g0 >= 4352) continue;
       const lanes = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => this.ctx.ROAD[this.i(x + a, y + b)]);
       const r = this.r();
-      if (near(x, y) && !lanes && r < 0.3) this.obj(x, y, B(pots[Math.floor(this.r() * pots.length)]));
+      if (near(x, y) && !lanes && r < 0.3) { const id = B(pots[Math.floor(this.r() * pots.length)]); if (this.imTorGang(x, y, [[0, 0]])) this.torFrei('Topf', x, y, [[0, 0]]); else this.obj(x, y, id); }
       else if (lanes && r < 0.06) this.obj(x, y, B(flowers[Math.floor(this.r() * flowers.length)]), false);
       else if (!lanes && r < 0.07) this.obj(x, y, B(flowers[Math.floor(this.r() * flowers.length)]), false);
       else if (!lanes && r < 0.09) this.obj(x, y, B([88, 89, 90, 107][Math.floor(this.r() * 4)]), false);
-      else if (!lanes && r < 0.105 && style !== 'sand' && style !== 'nord' && this.landOk(x, y + 1) && !this.ctx.ROAD[this.i(x, y + 1)] && !this.g(x, y + 1, 2)) { this.obj(x, y, B(93), false); this.obj(x, y + 1, B(101)); }
-      else if (!lanes && r < 0.115) this.obj(x, y, B([95, 92][Math.floor(this.r() * 2)]));
+      else if (!lanes && r < 0.105 && style !== 'sand' && style !== 'nord' && this.landOk(x, y + 1) && !this.ctx.ROAD[this.i(x, y + 1)] && !this.g(x, y + 1, 2)) this.tree(x, y, false);
+      else if (!lanes && r < 0.115) { const id = B([95, 92][Math.floor(this.r() * 2)]); if (this.imTorGang(x, y, [[0, 0]])) this.torFrei('Busch', x, y, [[0, 0]]); else this.obj(x, y, id); }
     }
   }
   // ---------- automatische Platzwahl ----------
@@ -162,7 +181,7 @@ export class TownPainter {
       const [x, y] = q.shift();
       for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
         const nx = x + a, ny = y + b, k = nx + ',' + ny; if (prev.has(k)) continue;
-        const i = this.i(nx, ny); if (!this.ctx.TOWN[i] || this.occupied.has(k) || this.wet(nx, ny) || this.ctx.WALLK[i]) continue;
+        const i = this.i(nx, ny); if (!this.ctx.TOWN[i] || this.occupied.has(k) || this.wet(nx, ny) || this.ctx.WALLK[i] || this.ctx.L[i] !== this.ctx.L[this.i(sx, sy)]) continue;
         prev.set(k, x + ',' + y);
         if (this.isLaneCell(nx, ny) && (nx !== sx || ny !== sy)) { hit = k; break; }
         q.push([nx, ny]);
@@ -171,10 +190,15 @@ export class TownPainter {
     for (let k = hit ? prev.get(hit) : null; k; k = prev.get(k)) { const [x, y] = k.split(',').map(Number); this.ground(x, y, this.st.lane); if (width > 1 && !this.occupied.has((x + 1) + ',' + y) && this.landOk(x + 1, y)) this.ground(x + 1, y, this.st.lane); }
   }
   spot(dx, dy) { // freies begehbares Feld nahe (dx,dy) fuer NPCs - zuerst neben den Wegen (schmale Wege nicht verstellen), dann auch auf Wegen
+    let alt = null;   // Feld, das die Suche ohne die Torgang-Regel gewaehlt haette (fuer pruneFinds: Ereignis-IDs alter Spielstaende)
     for (const onRoad of [false, true]) for (let rad = 0; rad < 14; rad++) for (let a = 0; a < Math.max(1, rad * 8); a++) {
       const x = Math.round(dx + Math.cos(a / Math.max(1, rad * 8) * Math.PI * 2) * rad), y = Math.round(dy + Math.sin(a / Math.max(1, rad * 8) * Math.PI * 2) * rad);
-      if ((onRoad || !this.ctx.ROAD[this.i(x, y)]) && this.landOk(x, y) && ![[0, 0], [1, 0], [-1, 0], [0, 1], [0, 2]].some(([a, b]) => this.doorSteps.has((x + a) + ',' + (y - b))) && !this.g(x, y, 2) && !this.w.events.some(e => e.x === this.ox + x && e.y === this.oy + y)) return [x, y];
+      if ((onRoad || !this.ctx.ROAD[this.i(x, y)]) && this.landOk(x, y) && ![[0, 0], [1, 0], [-1, 0], [0, 1], [0, 2]].some(([a, b]) => this.doorSteps.has((x + a) + ',' + (y - b))) && !this.g(x, y, 2) && !this.w.events.some(e => e.x === this.ox + x && e.y === this.oy + y)) {
+        if (!this.torGang.has(x + ',' + y)) { if (alt) this.versetzt.push([alt, [x, y]]); return [x, y]; }
+        alt ||= [x, y];
+      }
     }
+    if (alt) this.versetzt.push([alt, [dx, dy]]);
     return [dx, dy];
   }
   npcAt(dx, dy, name, img, lines, opts) { const [x, y] = this.spot(dx, dy); return this.npc(x, y, name, img, lines, opts); }
@@ -190,10 +214,17 @@ export class TownPainter {
     this.linkToLanes(x, y);
     return { end: [x + ad[0] * len, y + ad[1] * len], dir: ad, beyond: [x + ad[0] * (len + 1), y + ad[1] * (len + 1)] };
   }
+  // Klangquelle fuer klang.mjs merken (lokale Ortskoordinaten -> Gesamtkarte), z. B. 'teich', 'quelle'
+  quelle(art, x, y) { (this.ctx.klangQuellen ||= []).push({ art, x: this.ox + x, y: this.oy + y }); }
   addMapEvent(map, e) { e.id = map.events.length; map.events.push(e); return e.id; }
   worldEvent(x, y, e) { e.x = this.ox + x; e.y = this.oy + y; this.w.events.push(e); this.mark(x, y); return e; }
   npc(x, y, name, img, lines, opts = {}) { return this.worldEvent(x, y, E.npc(0, 0, name, img, lines, opts)); }
-  roomNpc(H, spot, name, img, lines, opts = {}) { const p = H.room.spots[spot] || H.room.entry; const e = E.npc(p.x, p.y, name, img, lines, opts); return this.addMapEvent(H.map, e); }
+  roomNpc(H, spot, name, img, lines, opts = {}) {
+    let p = H.room.spots[spot];
+    if (!p) { console.log(`  WARNUNG ${this.t.name}: ${H.name}: Spot ${spot} fehlt, ${name} auf den Ausweichplatz`); p = H.room.spots.extra; delete H.room.spots.extra; }
+    if (!p) { console.log(`  FEHLER Innenraum ${this.t.name}: ${H.name}: kein Platz fuer ${name}`); process.exitCode = 1; p = H.room.entry; }
+    const e = E.npc(p.x, p.y, name, img, lines, { dir: p.dir ?? 2, ...opts }); return this.addMapEvent(H.map, e);
+  }
   roomEvent(H, e) { return this.addMapEvent(H.map, e); }
   // Verbindet die Welt-Strassen am Ortsrand mit dem naechsten Dorfweg
   connectRoads(rad) {
@@ -214,7 +245,7 @@ export class TownPainter {
         const [x, y] = q.shift();
         for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const nx = x + a, ny = y + b, k = nx + ',' + ny; if (prev.has(k)) continue;
-          const i = this.i(nx, ny); if (!ctx.TOWN[i] || this.occupied.has(k) || this.ctx.WALLK[i] || this.w.L[0][i] < 2816) continue;
+          const i = this.i(nx, ny); if (!ctx.TOWN[i] || this.occupied.has(k) || this.ctx.WALLK[i] || this.w.L[0][i] < 2816 || ctx.L[i] !== this.t.level) continue;
           prev.set(k, x + ',' + y);
           if (isLane(nx, ny)) { hit = k; break; }
           q.push([nx, ny]);
@@ -227,14 +258,29 @@ export class TownPainter {
 
 export async function apply(ctx, maps) {
   nextMapId = 31;
+  resetInteriors();
   for (const t of ctx.towns) {
     const script = TOWN_SCRIPTS[t.name];
     if (!script) continue;
     const P = new TownPainter(ctx, maps, t, script.style);
     P.clear(t.r);
+    terrasse(P);   // Tiefe B1: Oberstadt (nur Orte aus TERRASSEN)
     script.build(P, E, ctx);
+    terrasseNach(P);
+    finishRooms(P);               // Innenraeume: Galerie-Truhe, Bruestung, Untersuchen, Deko, Tier (hinten angehaengt)
     P.connectRoads(t.r);
     P.decorate(t.r);
+    if (script.dress) script.dress(P, E, ctx);   // dichtere Ausstattung einzelner Orte (town_dress.mjs), eigener Zufall
+    if (P.torLog) console.log(`  ${t.name}: Torgang frei gehalten (entfallen): ${P.torLog.join('; ')}`);
     pruneFinds(P);
+    tiereAufBoden(P);   // Nachbesserung 1: Tiere nie im Wasser (Moorwinkel), ohne Zufall und ohne andere Ereignisse zu verschieben
   }
+}
+
+// Tiefe (A2 in Orten): nach dem Formen Kantenschutz auf A4-Oberseiten in den Orten (tiefe_orte.mjs)
+export function afterShape(ctx) {
+  const k = ortKanten(ctx);
+  if (k.n) console.log('  Tiefe Orte: Kantenschutz, ' + k.n + ' Kacheln entfernt (' + Object.entries(k.log).map(([id, n]) => id + ' ' + n + 'x').join(', ') + ')');
+  const rett = ortRettung(ctx, K, R);
+  if (rett.length) console.log('  Tiefe Orte: Feldrettung für alte Spielstände bei ' + rett.join('; '));
 }

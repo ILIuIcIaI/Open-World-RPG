@@ -14,6 +14,8 @@ const TIPS = [
   ['Gasthäuser heilen dich für ein paar Münzen.', 'Und die Heilkristalle in Höhlen kosten gar nichts.'],
   ['Jedes Volk hütet ein Siegel.', 'Die Reihenfolge ist egal. Geh, wohin du willst.']
 ];
+// Fundstücke: Die Frau unter den Reisenden (People2 7) heißt im Text „Reisende“; der Ereignisname bleibt „Reisender“ (walkthrough.cjs sucht ihn)
+const reisend = (img, t) => { const ev = E.npc(0, 0, 'Reisender', img, t, { dir: 2 }); if (img.name === 'People2' && img.index === 7) for (const c of ev.pages[0].list) if (c.code === 401 && c.parameters[0] === '\\C[6]Reisender:\\C[0]') c.parameters[0] = '\\C[6]Reisende:\\C[0]'; return ev; };
 const TRAVELERS = [{ name: 'People1', index: 4 }, { name: 'People2', index: 1 }, { name: 'People4', index: 0 }, { name: 'People3', index: 6 }, { name: 'People2', index: 7 }];
 
 export function placePOIs(ctx) {
@@ -44,7 +46,8 @@ export function placePOIs(ctx) {
     lager: { w: 6, h: 5, biomes: [BI.MEADOW, BI.STEPPE, BI.FOREST, BI.BEACH], make(x, y) {
       [[208, 209, 210], [216, 217, 218], [224, 225, 226]].forEach((row, j) => row.forEach((t, i) => put(x + i, y + j, B(t), !(j === 2 && i === 1))));
       put(x + 4, y + 3, B(83)); put(x + 5, y + 2, B(100)); put(x + 4, y + 1, B(77));
-      if (r() < 0.7) { const t = TIPS[Math.floor(r() * TIPS.length)]; const ev = E.npc(0, 0, 'Reisender', pick(TRAVELERS), t, { dir: 2 }); ev.x = x + 3; ev.y = y + 4; w.events.push(ev); OCC[idx(x + 3, y + 4)] = 1; }
+      if (r() < 0.7) { const t = TIPS[Math.floor(r() * TIPS.length)]; const ev = reisend(pick(TRAVELERS), t); ev.x = x + 3; ev.y = y + 4; w.events.push(ev); OCC[idx(x + 3, y + 4)] = 1;
+        (ctx.klangQuellen ||= []).push({ art: 'lagerfeuer', x: x + 4, y: y + 3 }); }   // nur Lager mit Reisendem knistern (klang.mjs)
     } },
     teich: { w: 7, h: 5, biomes: [BI.MEADOW, BI.FOREST, BI.SWAMP], make(x, y) {
       for (let yy = 0; yy < 5; yy++) for (let xx = 0; xx < 7; xx++) { const ex = (xx - 3) / 3.4, ey = (yy - 2) / 2.4; if (ex * ex + ey * ey <= 1) { const i = idx(x + xx, y + yy); w.L[0][i] = A(0); w.L[1][i] = 0; OCC[i] = 1; BIO[i] = BI.LAKE; } }

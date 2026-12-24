@@ -2,8 +2,14 @@
 // Aufruf: node db.mjs   (ueberschreibt die Dateien im Projekt)
 import fs from 'fs';
 import path from 'path';
+import * as GESCHICHTE from './story_anfang_db.mjs';   // Geschichte S1-S6: CE 1 Weltkarte mit Ziel, CE 3 Ziel, Gegner 48, Truppe 68
 import { PROJ } from './lib.mjs';
 import { ACT, SW, VAR, IT, WP, AR, TR } from './ids.mjs';
+import { gemeinsameEreignisse, truppenSeiten } from './story_teil2.mjs';   // Geschichte S7-S14: CE 2, 4, 5, 6 und Seite 2 der Endkampf-Gruppe
+import { svAufstellung, svGroesse, seitenPluginEintragen } from './seite.mjs';
+
+// Update v0.2 Punkt 6: Kampf in Seitenansicht. false = alte Frontansicht (Bilder, Aufstellung und Plugin schalten mit um).
+const SEITENANSICHT = true;
 
 const D = f => path.join(PROJ, 'data', f);
 const read = f => JSON.parse(fs.readFileSync(D(f), 'utf8'));
@@ -15,7 +21,8 @@ const sys = read('System.json');
 const moor = JSON.parse(fs.readFileSync('C:/Claude/RPG Maker/RPG Maker MV/Das Haus am Moor/Projekt/data/System.json', 'utf8'));
 sys.terms = moor.terms;                 // deutsche Menue- und Kampftexte (nur gelesen)
 sys.terms.basic = ['Stufe', 'St', 'LP', 'LP', 'MP', 'MP', 'TP', 'TP', 'EP', 'EP'];
-sys.gameTitle = 'Open-World-RPG';
+sys.gameTitle = JSON.parse(fs.readFileSync(new URL('../spielname.json', import.meta.url), 'utf8')).titel;   // Spielname: Werkzeuge/spielname.json
+sys.title1Name = 'Tower1'; sys.title2Name = '';   // Titelbild aus dem RTP: der Turm im wirbelnden Himmel
 sys.currencyUnit = 'G';
 sys.locale = 'de_DE';
 sys.partyMembers = [ACT.jorin];
@@ -28,8 +35,14 @@ sys.switches = Array(101).fill(''); for (const [k, v] of Object.entries(SW)) sys
 sys.variables = Array(51).fill(''); sys.variables[VAR.siegel] = 'Siegel'; sys.variables[VAR.geheimnisse] = 'Geheimnisse';
 sys.titleBgm = { name: 'Theme1', pan: 0, pitch: 100, volume: 80 };
 sys.battleBgm = { name: 'Battle1', pan: 0, pitch: 100, volume: 80 };
-for (const v of ['boat', 'ship', 'airship']) sys[v].bgm = { name: 'Ship1', pan: 0, pitch: 100, volume: 80 };
-sys.optDisplayTp = true; sys.optExtraExp = true; sys.optSideView = false; sys.optFollowers = true;
+for (const v of ['boat', 'ship', 'airship']) sys[v].bgm = { name: 'Ship2', pan: 0, pitch: 100, volume: 81 };   // Ship1 knackt an der Loop-Naht (WeltKlang, Abschnitt 3.4)
+sys.optDisplayTp = true; sys.optExtraExp = true; sys.optSideView = SEITENANSICHT; sys.optFollowers = true;
+// Angriffsbewegung und Waffenbild je Waffentyp (Index = wtypeId; Bilder aus img/system/Weapons1.png).
+// type 0 = Stoß, 1 = Schwung, 2 = Schuss. Bild 1 Dolch, 2 Schwert, 6 Stab, 11 Handschuh.
+// Ohne diese Liste gelten die 13 Einträge der Vorlage: Stab-Träger schwängen einen Flegel (3), Brakka eine Axt (4).
+sys.attackMotions = [[0, 0], [1, 1], [1, 2], [1, 6], [0, 11]].map(([type, weaponImageId]) => ({ type, weaponImageId }));
+if (sys.attackMotions.length !== sys.weaponTypes.length) throw new Error('db.mjs: attackMotions passt nicht zu weaponTypes');
+for (const [k, v] of Object.entries(VAR)) if (!sys.variables[v]) sys.variables[v] = k;   // Namen der übrigen Variablen (Editor)
 write('System.json', sys);
 
 // ---------------- Faehigkeiten ----------------
@@ -102,14 +115,20 @@ const classes = [null,
 write('Classes.json', classes);
 
 // ---------------- Figuren ----------------
-const actor = (id, name, nick, classId, ch, idx, equips, profile, level = 1) => ({ id, battlerName: '', characterIndex: idx, characterName: ch, classId, equips, faceIndex: idx, faceName: ch,
-  traits: [], initialLevel: level, maxLevel: 99, name, nickname: nick, note: '', profile });
+const actor = (id, name, nick, classId, ch, idx, equips, profile, level = 1) => {
+  // RTP-Regel: Laufbild ActorN Nr. i (0–7) gehört zu Kampfbild ActorN_(i+1)
+  const battlerName = SEITENANSICHT ? `${ch}_${idx + 1}` : '';
+  if (battlerName && !fs.existsSync(path.join(PROJ, 'img/sv_actors', battlerName + '.png')))
+    throw new Error(`db.mjs: Kampfbild img/sv_actors/${battlerName}.png fehlt (${name})`);
+  return { id, battlerName, characterIndex: idx, characterName: ch, classId, equips, faceIndex: idx, faceName: ch,
+    traits: [], initialLevel: level, maxLevel: 99, name, nickname: nick, note: '', profile };
+};
 write('Actors.json', [null,
   actor(1, 'Jorin', 'der Bauernsohn', 1, 'Actor1', 4, [WP.holzschwert, AR.holzschild, 0, AR.stoffkleid, 0], 'Junger Bauer aus Lindenfeld.\nMutig, manchmal zu schnell.'),
   actor(2, 'Selva', 'Hüterin des Waldes', 2, 'Actor3', 7, [WP.eichenstab, 0, AR.zauberhut, AR.stoffkleid, 0], 'Magierin vom Waldvolk aus Sylvenheim.\nSpricht mit Bäumen.', 6),
   actor(3, 'Brakka', 'die Felsfaust', 3, 'Actor1', 2, [WP.lederfaust, 0, 0, AR.lederruestung, 0], 'Raufbold vom Bergvolk aus Felsenhall.\nLacht laut, schlägt härter.', 9),
   actor(4, 'Mira', 'Stimme der Gezeiten', 4, 'Actor2', 3, [WP.heilerstab, 0, 0, AR.stoffkleid, 0], 'Heilerin vom Gezeitenvolk aus Möwenkap.\nRuhig wie die See bei Ebbe.', 4),
-  actor(5, 'Fenn', 'der Sandfuchs', 5, 'Actor3', 2, [WP.dolch, 0, AR.lederkappe, AR.lederruestung, 0], 'Schurke vom Sandvolk aus der Oase Sahir.\nKnackt jedes Schloss.', 8)
+  actor(5, 'Fenn', 'der Sandfuchs', 5, 'Actor3', 6, [WP.dolch, 0, AR.lederkappe, AR.lederruestung, 0], 'Schurke vom Sandvolk aus der Oase Sahir.\nKnackt jedes Schloss.', 8)
 ]);
 
 // ---------------- Gegenstaende ----------------
@@ -133,6 +152,7 @@ const keyI = [[IT.siegelWald, 'Waldsiegel', 'Ein grüner Stein mit Blattmuster.'
   [IT.minenSchluessel, 'Minenschlüssel', 'Öffnet das Tor der Alten Zwergenmine.']];
 keyI.forEach(([id, name, desc], k) => addI(id, name, { key: true, icon: 160 + k, desc }));
 I[IT.weltkarte].occasion = 2; I[IT.weltkarte].scope = 0; I[IT.weltkarte].effects = [{ code: 44, dataId: 1, value1: 1, value2: 0 }];
+addI(IT.sternenbuch, 'Sternenbuch', { key: true, icon: 187, desc: 'Morvaks altes Buch über die Sterne.\nVorne steht: „Für M., von B.“' });   // Bertas Geheimnis (S8)
 for (let i = 1; i < I.length; i++) if (!I[i]) I[i] = item(i, '', { key: true, icon: 0 });
 write('Items.json', I);
 
@@ -203,26 +223,38 @@ mkEnemy(43, 'Grabwächterin', 'Lamia', 4.5, [82, 91, 88], { mult: 5.5, boss: tru
 mkEnemy(44, 'Moorhydra', 'Snake', 4.5, [81, 90], { mult: 5.5, boss: true, hue: 120, weak: [2], drop: IT.grHeiltrank });
 mkEnemy(45, 'Frostdrache', 'Dragon', 5.5, [83, 80], { mult: 6, boss: true, hue: 180, weak: [2], drop: IT.elixier });
 mkEnemy(46, 'Tiefenkraken', 'Jellyfish', 5, [90, 81], { mult: 6, boss: true, hue: 260, weak: [4], drop: IT.elixier });
-mkEnemy(47, 'Morvak, der Schattenweber', 'Darklord', 8, [84, 85, 85], { mult: 11, boss: true, weak: [8], drop: IT.elixier });
+mkEnemy(47, 'Morvak, der Schattenweber', 'Darklord', 8, [84, 85, 85], { mult: 15, boss: true, weak: [8], drop: IT.elixier });   // mult 15: Morgenklinge und Lichtschwäche (v0.2)
 const enemies = [null]; for (let i = 1; i <= 47; i++) enemies.push(EN[i] || { ...EN[1], id: i, name: '' });
+{ const g = GESCHICHTE.gegner48(enemies[1]); enemies[g.id] = g; }   // Schattenfetzen (Lernkampf S5)
 write('Enemies.json', enemies);
 
 // ---------------- Gruppen ----------------
 const tpage = () => ({ conditions: { actorHp: 50, actorId: 1, actorValid: false, enemyHp: 50, enemyIndex: 0, enemyValid: false, switchId: 1, switchValid: false, turnA: 0, turnB: 0, turnEnding: false, turnValid: false }, list: [{ code: 0, indent: 0, parameters: [] }], span: 0 });
-const troop = (id, ids, name) => { const n = ids.length, xs = n === 1 ? [408] : n === 2 ? [300, 516] : n === 3 ? [220, 408, 596] : [160, 330, 490, 660];
-  return { id, name: name || ids.map(i => EN[i].name).join(', '), members: ids.map((e, k) => ({ enemyId: e, x: xs[k], y: 436, hidden: false })), pages: [tpage()] }; };
+const troop = (id, ids, name) => { const n = ids.length;
+  // Seitenansicht: Aufstellung aus den Bildgrößen (seite.mjs, Spezifikation Seitenansicht Abschnitt 4)
+  const pos = SEITENANSICHT ? svAufstellung(ids.map(e => svGroesse(EN[e].battlerName)))
+    : (n === 1 ? [408] : n === 2 ? [300, 516] : n === 3 ? [220, 408, 596] : [160, 330, 490, 660]).map(x => ({ x, y: 436 }));
+  return { id, name: name || ids.map(i => EN[i].name).join(', '), members: ids.map((e, k) => ({ enemyId: e, x: pos[k].x, y: pos[k].y, hidden: false })), pages: [tpage()] }; };
 export const TROOPS = {
   wiese: [[1, 1], [2, 2], [1, 3], [3], [2, 1]], strand: [[5, 5], [6, 6], [5, 6], [6, 1, 6]],
   wald: [[7, 7], [8], [9, 7], [10, 10], [9, 9]], sumpf: [[11, 12], [12, 12], [13, 11], [11, 13, 11]],
   steppe: [[14, 15], [15, 15], [14, 14, 14], [17]], wueste: [[14, 16], [16, 16], [15, 16], [17]],
   berg: [[18, 18], [19], [20, 18], [21, 21]], schnee: [[22, 22], [23, 22], [24], [25, 23]],
-  schatten: [[26, 26], [27], [28, 26], [29], [30, 30]], hoehle: [[31, 31], [4, 31], [31, 4, 4]], bienen: [[4], [3, 1], [1, 1], [3, 3]], gruft: [[32, 32], [33, 32], [32, 33, 32]], wurzel: [[34, 8], [8, 7], [34, 34]]
+  schatten: [[30, 26], [27], [28, 26], [29], [30, 30]], hoehle: [[31, 31], [4, 31], [31, 4, 4]], bienen: [[4], [3, 1], [1, 1], [3, 3]], gruft: [[32, 32], [33, 32], [32, 33, 32]], wurzel: [[34, 8], [8, 7], [34, 7]]
 };
+// wurzel [34, 7] statt [34, 34]: zwei Trolle (469×417) passen in der Seitenansicht nicht nebeneinander (Spezifikation Seitenansicht 8, E2)
+// schatten [30, 26] statt [26, 26] (Nachbesserung 1): zwei Schattendaemonen (328×338) verdeckten sich in der Seitenansicht stark (hinten
+// nur 57 % sichtbar). Das Starrauge (183×216) hat dieselben Werte (LP, Angriff, EXP, Gold), die Gruppe bleibt gleich stark.
 const troops = [null]; const troopIdx = {}; let tid = 1;
 for (const [k, arr] of Object.entries(TROOPS)) { troopIdx[k] = []; for (const t of arr) { troops[tid] = troop(tid, t); troopIdx[k].push(tid); tid++; } }
 const bosses = [[TR.bienenBoss, [40, 3]], [TR.wurzelBoss, [41]], [TR.mineBoss, [42]], [TR.grabBoss, [43, 33]], [TR.tempelBoss, [44]], [TR.grotteBoss, [45]], [TR.inselBoss, [46, 6, 6]], [TR.endBoss, [47]]];
+{ const g = GESCHICHTE.truppe68(tpage);   // Schattenüberfall (Lernkampf S5)
+  // Seitenansicht: Aufstellung aus den Bildgrößen wie bei allen Gruppen (seite.mjs); die festen Werte der Frontansicht verdeckten die Gruppe
+  if (SEITENANSICHT) { const pos = svAufstellung(g.members.map(m => svGroesse(enemies[m.enemyId].battlerName))); g.members.forEach((m, k) => { m.x = pos[k].x; m.y = pos[k].y; }); }
+  troops[g.id] = g; }
 for (let i = tid; i < 60; i++) troops[i] = troop(i, [1], '');
 for (const [id, m] of bosses) troops[id] = troop(id, m);
+for (const [id, seiten] of Object.entries(truppenSeiten())) troops[id].pages.push(...seiten);   // Endkampf: Morvak bei 50 % LP (S12)
 write('Troops.json', troops);
 fs.writeFileSync(new URL('./troops.json', import.meta.url), JSON.stringify(troopIdx));
 
@@ -236,32 +268,21 @@ for (const [id, [name, m1, m2, m3, m4]] of Object.entries(ger)) if (st[id]) Obje
 // Gift fairer fuer den Anfang: 5 % statt 10 % pro Runde, endet nach dem Kampf
 if (st[4]) { st[4].traits = st[4].traits.map(t => t.code === 22 && t.dataId === 7 ? { ...t, value: -0.05 } : t); st[4].removeAtBattleEnd = true; }
 write('States.json', st);
+await import('./db_funde.mjs');   // Fundstücke: Zustände 11/12, Schmuck für Held und Raufbold, Menütexte, Beschreibungen
 
 // ---------------- Allgemeine Ereignisse ----------------
 const ce = (id, name, list) => ({ id, list: [...list.map(c => ({ indent: 0, ...c })), { code: 0, indent: 0, parameters: [] }], name, switchId: 1, trigger: 0 });
 const CE = [null];
-CE[1] = ce(1, 'Weltkarte', [
-  { code: 111, indent: 0, parameters: [12, 'WeltNahtlos.isWorldMap($gameMap.mapId())'] },
-  { code: 355, indent: 1, parameters: ['var p = WeltNahtlos.worldPos(), s = 600 / 1024;'] },
-  { code: 655, indent: 1, parameters: ['$gameScreen.showPicture(1, "Weltkarte", 0, 108, 12, 100, 100, 255, 0);'] },
-  { code: 655, indent: 1, parameters: ['$gameScreen.showPicture(2, "Markierung", 1, 108 + (p.x + 12) * s, 12 + (p.y + 12) * s, 100, 100, 255, 0);'] },
-  { code: 230, indent: 1, parameters: [20] },
-  { code: 112, indent: 1, parameters: [] },
-  { code: 111, indent: 2, parameters: [12, 'Input.isTriggered("ok") || Input.isTriggered("cancel") || TouchInput.isTriggered()'] },
-  { code: 113, indent: 3, parameters: [] },
-  { code: 412, indent: 2, parameters: [] },
-  { code: 230, indent: 2, parameters: [1] },
-  { code: 413, indent: 1, parameters: [] },
-  { code: 235, indent: 1, parameters: [1] }, { code: 235, indent: 1, parameters: [2] },
-  { code: 411, indent: 0, parameters: [] },
-  { code: 101, indent: 1, parameters: ['', 0, 0, 2] }, { code: 401, indent: 1, parameters: ['Hier drinnen hilft die Weltkarte nicht weiter.'] },
-  { code: 412, indent: 0, parameters: [] }
-]);
+for (const [id, c] of Object.entries(GESCHICHTE.gemeinsameEreignisse())) CE[id] = ce(+id, c.name, c.list);   // Weltkarte mit Ziel und Tipp, Ziel
 CE[30] = ce(30, 'Stehlen', [
   { code: 355, indent: 0, parameters: ['var g = 15 + Math.randomInt(50); $gameParty.gainGold(g); $gameVariables.setValue(3, g);'] },
-  { code: 101, indent: 0, parameters: ['', 0, 0, 2] }, { code: 401, indent: 0, parameters: ['Fenn hat \V[3] Gold stibitzt!'] }
+  { code: 101, indent: 0, parameters: ['', 0, 0, 2] }, { code: 401, indent: 0, parameters: ['Fenn hat \\V[3] Gold stibitzt!'] }
 ]);
+for (const [id, c] of Object.entries(gemeinsameEreignisse())) CE[id] = ce(+id, c.name, c.list);   // Wendepunkt, Turmtor, Nachtgespräch, Morgenklinge
 for (let i = 1; i <= 30; i++) if (!CE[i]) CE[i] = ce(i, '', []);
 write('CommonEvents.json', CE);
+
+// WeltSeitenansicht in js/plugins.js eintragen bzw. an SEITENANSICHT anpassen (seite.mjs; nur anhängen, nichts umsortieren)
+seitenPluginEintragen(SEITENANSICHT);
 
 console.log('Datenbank geschrieben:', Object.keys(troopIdx).map(k => k + ' ' + troopIdx[k].join('/')).join(' | '));

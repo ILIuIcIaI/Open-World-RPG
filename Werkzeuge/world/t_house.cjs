@@ -12,7 +12,9 @@ module.exports = async ({ ev, key, shot, sleep }) => {
     await ev(`$gamePlayer.reserveTransfer(${id}, 6, 8, 8, 2); true`);
     for (let i = 0; i < 40 && await busy(); i++) await sleep(150);
     await sleep(300);
-    const evs = JSON.parse(await ev(`JSON.stringify($gameMap.events().filter(function(e){ return e.event().name !== 'Ausgang'; }).map(function(e){ return { id: e.eventId(), n: e.event().name, x: e.x, y: e.y }; }))`));
+    // Ankunft wie durch die Tuer: ueber dem Ausgang (Innenraeume v0.2)
+    await ev(`(function(){ var a = $gameMap.events().filter(function(e){ return e.event().name === 'Ausgang'; })[0]; if (a) { $gamePlayer.locate(a.x, a.y - 1); $gamePlayer.setDirection(8); } return true; })()`);
+    const evs = JSON.parse(await ev(`JSON.stringify($gameMap.events().filter(function(e){ return e.event().name !== 'Ausgang' && !/^Deko:/.test(e.event().name); }).map(function(e){ return { id: e.eventId(), n: e.event().name, x: e.x, y: e.y }; }))`));
     const before = await state();
     const talked = [];
     for (const e of evs) {

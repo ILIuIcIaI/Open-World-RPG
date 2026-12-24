@@ -185,6 +185,26 @@ var WeltNahtlos = WeltNahtlos || {};
         WeltNahtlos.swap(n, -dcx * K, -dcy * K);
     };
 
+    // Alte Spielstaende: Truhen und Funde, die seit dem veroeffentlichten Stand auf eine andere Teilkarte gerueckt sind,
+    // tragen die Notiz <Altnummer:Karte,Nr> (gen_world.mjs, welt_nummern.mjs). War dort im Spielstand der Selbstschalter A an
+    // (geoeffnet, aufgehoben), gilt das jetzt fuer das neue Ereignis. Die alte Nummer bleibt auf ihrer Karte leer, ein neues
+    // Spiel setzt sie nie.
+    var _setupEvents = Game_Map.prototype.setupEvents;
+    Game_Map.prototype.setupEvents = function() {
+        if (WeltNahtlos.isWorldMap(this._mapId) && $dataMap && $dataMap.events) {
+            for (var i = 0; i < $dataMap.events.length; i++) {
+                var e = $dataMap.events[i], a = e && e.meta && e.meta.Altnummer;
+                if (typeof a !== 'string') continue;
+                var p = a.split(','), alt = [Number(p[0]), Number(p[1]), 'A'];
+                if ($gameSelfSwitches.value(alt)) {
+                    $gameSelfSwitches.setValue([this._mapId, i, 'A'], true);
+                    $gameSelfSwitches.setValue(alt, false);
+                }
+            }
+        }
+        _setupEvents.call(this);
+    };
+
     var _Scene_Map_start = Scene_Map.prototype.start;
     Scene_Map.prototype.start = function() {
         _Scene_Map_start.call(this);

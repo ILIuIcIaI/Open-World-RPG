@@ -42,8 +42,8 @@ function stdTown(P, E, o) {
     const a = k / 14 * Math.PI * 2, rr = P.t.r - 5;
     const [x, y] = P.spot(Math.round(Math.cos(a) * rr), Math.round(Math.sin(a) * rr));
     if (!(P.landOk(x, y + 1) && P.landOk(x + 1, y + 1) && !P.ctx.ROAD[P.i(x, y + 1)] && !P.ctx.ROAD[P.i(x + 1, y + 1)])) continue;
-    if (st.inside === 'sand') { P.obj(x, y, B(172), false); P.obj(x, y + 1, B(180)); }
-    else if (st.inside === 'nord') { P.obj(x, y, B(157), false); P.obj(x, y + 1, B(165)); }
+    if (st.inside === 'sand') P.baumAus(x, y, 172, 180);
+    else if (st.inside === 'nord') P.baumAus(x, y, 157, 165);
     else P.tree(x, y, k % 3 !== 0);
   }
   const sh = o.shops || {};
@@ -187,7 +187,7 @@ export const MORE_TOWNS = {
         npcs: [[5, 4, 'Kamelhirt Yusuf', P4(6), ['Das Wasser der Oase sinkt.', 'Bald müssen wir weiterziehen.'], 0], [-6, 4, 'Tänzerin Samira', P2(7), ['Bleib doch zum Fest!', 'Ach, es gibt gar kein Fest. Schade.'], 1]],
         sign: ['\\C[6]Oase Sahir\\C[0]', 'Lager des Sandvolks', 'Westen: Kreuzweg']
       });
-      recruit(P, E, 7, -3, ACT.fenn, SW.fenn, A3_(2), 'Fenn',
+      recruit(P, E, 7, -3, ACT.fenn, SW.fenn, A3_(6), 'Fenn',
         ['Pssst. Ich gehe heute Nacht ins Sonnengrab.', 'Da drin liegt mehr Gold als in ganz Lindenfeld.', 'Und angeblich ein Siegel.'],
         ['Na gut, zu zweit ist es sicherer.', 'Aber das Gold teilen wir gerecht. Also mir mehr.']);
     }

@@ -9,7 +9,8 @@ import { SW, VAR, IT, WP, AR, TR } from './ids.mjs';
 import { makePass, bfsReach, loadFlags } from './reach.mjs';
 import { MW, MH, R, K } from './worldgen.mjs';
 import { placePOIs } from './pois.mjs';
-import { enemyEvent, troopsFor, scatter } from './enemies.mjs';
+import { dungeonTiefe, feldRettung } from './tiefe_orte.mjs';   // --- Tiefe (Punkt 3), Orte und Dungeons ---
+import { enemyEvent, troopsFor, troopHp, scatter } from './enemies.mjs';
 
 const TRP = JSON.parse(fs.readFileSync(new URL('./troops.json', import.meta.url), 'utf8'));
 const enc = keys => keys.flatMap(k => TRP[k]).map(t => ({ regionSet: [], troopId: t, weight: 5 }));
@@ -21,10 +22,10 @@ export const DUNGEONS = [
     reward: [E.item(IT.honig), E.gold(300)], rewardText: ['\\C[3]Königshonig\\C[0] und \\C[3]300 Gold\\C[0] erhalten!'],
     after: ['Um die Königin hingen graue Fäden,', 'wie Spinnweben aus Rauch.', 'Das kam aus dem Schattenland …', 'Die Älteste in Lindenfeld sollte das erfahren.'],
     chests: [{ item: IT.heiltrank, n: 2 }, { gold: 120 }, { armor: AR.lederkappe }, { item: IT.gegengift, n: 3 }] },
-  { key: 'wurzel', name: 'Wurzelruine', theme: 'moos', W: 60, H: 46, rooms: 3, enc: ['wurzel'], troop: TR.wurzelBoss, sw: SW.wurzelBoss, bgm: 'Dungeon2',
+  { key: 'wurzel', name: 'Wurzelruine', theme: 'moos', W: 60, H: 46, rooms: 3, enc: ['wurzel'], gleich: true, troop: TR.wurzelBoss, sw: SW.wurzelBoss, bgm: 'Dungeon2',
     reward: [E.item(IT.siegelWald)], rewardText: ['Das \\C[3]Waldsiegel\\C[0] erhalten!'], after: ['Der Wurzelgeist zerfällt zu Laub.', 'Zwischen den Wurzeln leuchtet ein grüner Stein.'],
     chests: [{ item: IT.manatrank, n: 2 }, { weapon: WP.kristallstab }, { gold: 400 }, { item: IT.phoenix }, { armor: AR.zauberhut }] },
-  { key: 'mine', name: 'Alte Zwergenmine', theme: 'fels', W: 64, H: 48, rooms: 3, enc: ['hoehle', 'berg'], troop: TR.mineBoss, sw: SW.mineBoss, bgm: 'Dungeon3',
+  { key: 'mine', name: 'Alte Zwergenmine', theme: 'fels', W: 64, H: 48, rooms: 3, enc: ['hoehle', 'berg'], gleich: true, troop: TR.mineBoss, sw: SW.mineBoss, bgm: 'Dungeon3',
     reward: [E.item(IT.siegelBerg)], rewardText: ['Das \\C[3]Bergsiegel\\C[0] erhalten!'], after: ['Der Steinriese bricht auseinander.', 'In seiner Brust steckte ein grauer Stein.'],
     chests: [{ weapon: WP.eisenfaust }, { armor: AR.eisenhelm }, { gold: 700 }, { item: IT.grHeiltrank, n: 2 }, { armor: AR.kettenhemd }] },
   { key: 'grab', name: 'Sonnengrab', theme: 'sand', W: 60, H: 46, rooms: 4, enc: ['gruft'], troop: TR.grabBoss, sw: SW.grabBoss, bgm: 'Dungeon1',
@@ -33,20 +34,22 @@ export const DUNGEONS = [
   { key: 'tempel', name: 'Versunkener Tempel', theme: 'see', W: 60, H: 46, rooms: 3, enc: ['sumpf'], troop: TR.tempelBoss, sw: SW.tempelBoss, bgm: 'Dungeon2',
     reward: [E.item(IT.siegelMoor)], rewardText: ['Das \\C[3]Moorsiegel\\C[0] erhalten!'], after: ['Die Hydra versinkt im schwarzen Wasser.', 'Am Ufer bleibt ein dunkler Stein zurück.'],
     chests: [{ weapon: WP.muschelstab }, { item: IT.gegengift, n: 5 }, { gold: 800 }, { armor: AR.magierrobe }, { item: IT.phoenix, n: 2 }] },
-  { key: 'grotte', name: 'Eisgrotte', theme: 'eis', W: 62, H: 46, rooms: 3, enc: ['schnee'], troop: TR.grotteBoss, sw: SW.grotteBoss, bgm: 'Dungeon3',
+  { key: 'grotte', name: 'Eisgrotte', theme: 'eis', W: 62, H: 46, rooms: 3, enc: ['schnee'], gleich: true, troop: TR.grotteBoss, sw: SW.grotteBoss, bgm: 'Dungeon3',
     reward: [E.item(IT.siegelFrost), E.armor(AR.frostmantel)], rewardText: ['Das \\C[3]Frostsiegel\\C[0] und einen \\C[3]Frostmantel\\C[0] erhalten!'], after: ['Der Drache erstarrt zu Eis und zerspringt.', 'Ein blauer Stein glitzert in den Scherben.'],
     chests: [{ weapon: WP.stahlschwert }, { armor: AR.eisenschild }, { gold: 1200 }, { item: IT.elixier }, { armor: AR.lebensamulett }] },
   { key: 'insel', name: 'Gezeitengrotte', theme: 'see', W: 50, H: 40, rooms: 2, enc: ['strand'], troop: TR.inselBoss, sw: SW.inselBoss, bgm: 'Dungeon2', island: true,
     reward: [E.item(IT.siegelMeer), E.weapon(WP.lichtstab)], rewardText: ['Das \\C[3]Meersiegel\\C[0] und einen \\C[3]Lichtstab\\C[0] erhalten!'], after: ['Der Krake zieht sich in die Tiefe zurück.', 'Eine Muschel öffnet sich: darin ein Stein, der nach Salz riecht.'],
     chests: [{ armor: AR.spiegelschild }, { gold: 1500 }, { item: IT.elixier, n: 2 }] },
-  { key: 'turm', name: 'Schattenturm', theme: 'schatten', W: 64, H: 50, rooms: 4, enc: ['schatten'], troop: TR.endBoss, sw: SW.endBoss, bgm: 'Dungeon3', final: true,
+  { key: 'turm', name: 'Schattenturm', theme: 'schatten', W: 64, H: 50, rooms: 4, enc: ['schatten'], gleich: true, troop: TR.endBoss, sw: SW.endBoss, bgm: 'Dungeon3', final: true,
     reward: [], rewardText: [], after: [], chests: [{ weapon: WP.runenschwert }, { weapon: WP.drachenfaust }, { weapon: WP.sternenstab }, { weapon: WP.schattendolch }, { armor: AR.plattenpanzer }, { item: IT.elixier, n: 3 }] }
 ];
 const NAME2KEY = { 'Bienenhöhle': 'bienen', 'Wurzelruine': 'wurzel', 'Alte Zwergenmine': 'mine', 'Sonnengrab': 'grab', 'Versunkener Tempel': 'tempel', 'Eisgrotte': 'grotte', 'Schattenturm': 'turm' };
 let nextId = 300;
 const BOSS_ENEMY = { bienen: 40, wurzel: 41, mine: 42, grab: 43, tempel: 44, grotte: 45, insel: 46, turm: 47 };
-const label = c => c.gold ? `${c.gold} Gold` : c.item ? `${c.n > 1 ? c.n + ' ' : ''}${ITN[c.item] || 'Gegenstand'}` : c.weapon ? (WPN[c.weapon] || 'Waffe') : (ARN[c.armor] || 'Rüstung');
-const ITN = { 1: 'Heiltrank', 2: 'Große Heiltränke', 3: 'Manatrank', 4: 'Gegengift', 5: 'Phönixfeder', 6: 'Elixier', 7: 'Rauchkugel', 8: 'Feuerbombe', 9: 'Wanderbrot' };
+import { anzahl } from './woerter.mjs';   // Fundstücke: "3 Heiltränke" statt "3 Heiltrank"
+import { weitereGedenksteine } from './funde_welt.mjs';   // Fundstücke: Gedenksteine für alle zehn Texte
+const label = c => c.gold ? `${c.gold} Gold` : c.item ? anzahl(c.n || 1, ITN[c.item] || 'Gegenstand') : c.weapon ? (WPN[c.weapon] || 'Waffe') : (ARN[c.armor] || 'Rüstung');
+const ITN = { 1: 'Heiltrank', 2: 'Großer Heiltrank', 3: 'Manatrank', 4: 'Gegengift', 5: 'Phönixfeder', 6: 'Elixier', 7: 'Rauchkugel', 8: 'Feuerbombe', 9: 'Wanderbrot' };
 const WPN = { 2: 'Eisenschwert', 3: 'Stahlschwert', 4: 'Runenschwert', 6: 'Kristallstab', 7: 'Sternenstab', 9: 'Eisenfäuste', 10: 'Drachenfäuste', 12: 'Krummdolch', 13: 'Schattendolch', 15: 'Muschelstab', 16: 'Lichtstab' };
 const ARN = { 2: 'Eisenschild', 3: 'Spiegelschild', 4: 'Lederkappe', 5: 'Eisenhelm', 6: 'Zauberhut', 9: 'Kettenhemd', 10: 'Magierrobe', 11: 'Plattenpanzer', 12: 'Glücksring', 13: 'Lebensamulett', 14: 'Windstiefel' };
 
@@ -71,6 +74,8 @@ export async function apply(ctx, maps) {
     const id = nextId++;
     const cave = genCave({ W: D.W, H: D.H, seed: id, theme: D.theme, rooms: D.rooms });
     const map = emptyMap({ width: cave.width, height: cave.height, data: cave.data, tilesetId: 4, displayName: D.name, bgm: { name: D.bgm, pan: 0, pitch: 100, volume: 75 }, encounterList: [], encounterStep: 35 });
+    const tiefe = dungeonTiefe(cave, D, map);   // Tiefe: Formen, Schatten, Vorsprung, Abgrund (A1, B3)
+    console.log(`  ${D.name}: ${tiefe.log.join('; ')}`);
     const BB = { erde: ['RockCave', 'RockCave'], moos: ['GrassMaze', 'GrassMaze'], fels: ['RockCave', 'Mine'], sand: ['Sand', 'Temple'], see: ['CobblestonesPool', 'Temple'], eis: ['IceCave', 'IceCave'], schatten: ['DemonCastle1', 'DemonCastle1'] }[D.theme];
     Object.assign(map, { specifyBattleback: true, battleback1Name: BB[0], battleback2Name: BB[1] });
     const add = e => { e.id = map.events.length; map.events.push(e); return e; };
@@ -105,10 +110,30 @@ export async function apply(ctx, maps) {
         cells.push({ x, y });
       }
       const keys = D.enc, n = Math.round(cave.width * cave.height / 230);
-      for (const c of scatter(cells, { minDist: 7, max: n, seed: id })) {
-        const list = troopsFor(keys[(c.x * 5 + c.y * 11 + id) % keys.length]);   // fest statt Zufall: jeder Lauf gleich
-        const e = enemyEvent(list[(c.x * 7 + c.y * 3) % list.length]); e.x = c.x; e.y = c.y; add(e);
+      const plaetze = scatter(cells, { minDist: 7, max: n, seed: id });
+      // Gleichmaessig statt nach der Stelle (D.gleich, Zusammenfuehren 2): In den Dungeons mit neuer Form (Vorsprung, Abgrund)
+      // stehen die Gegner an anderen Stellen, und die Gruppe hing an der Stelle; die Wurzelruine bekam so 7 statt 3 der
+      // staerksten Gruppen. Jetzt kommt jede Gruppe des Dungeons gleich oft vor (hoechstens einmal mehr), entlang des Weges
+      // vom Eingang reihum von der schwaechsten (Lebenspunkte) zur staerksten. check.mjs vergleicht die Summe mit dem alten Stand.
+      let rang = null, gruppen = null;
+      if (D.gleich) {
+        const W = cave.width, dist = new Int32Array(W * cave.height).fill(-1), q = [cave.entry.y * W + cave.entry.x];
+        dist[q[0]] = 0;
+        for (let h = 0; h < q.length; h++) { const i = q[h]; for (const s of [1, -1, W, -W]) { const j = i + s; if (j >= 0 && j < dist.length && dist[j] < 0 && !cave.solid[j]) { dist[j] = dist[i] + 1; q.push(j); } } }
+        const weg = c => dist[c.y * W + c.x] >= 0 ? dist[c.y * W + c.x] : 1e6 + Math.hypot(c.x - cave.entry.x, c.y - cave.entry.y);
+        const folge = plaetze.map((c, k) => [weg(c), c.y, c.x, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+        rang = new Map(folge.map((f, r) => [f[3], r]));
+        gruppen = [...new Set(keys.flatMap(k => troopsFor(k)))].sort((a, b) => troopHp(a) - troopHp(b) || a - b);
       }
+      const gesetzt = [];
+      plaetze.forEach((c, k) => {
+        let t;
+        if (D.gleich) t = gruppen[rang.get(k) % gruppen.length];
+        else { const list = troopsFor(keys[(c.x * 5 + c.y * 11 + id) % keys.length]); t = list[(c.x * 7 + c.y * 3) % list.length]; }   // fest statt Zufall: jeder Lauf gleich
+        const e = enemyEvent(t); e.x = c.x; e.y = c.y; add(e); gesetzt.push(t);
+      });
+      if (D.gleich) { const z = {}; gesetzt.forEach(t => z[t] = (z[t] || 0) + 1);
+        console.log(`  ${D.name}: Gegnergruppen gleichmäßig ${Object.entries(z).map(([t, m]) => m + 'x' + t).join(' ')}, Lebenspunkte zusammen ${gesetzt.reduce((s, t) => s + troopHp(t), 0)}`); }
     }
     // Heilkristall vor dem Boss
     if (cave.heal) add(E.ev(cave.heal.x, cave.heal.y, 'Heilkristall', E.page({ image: { name: '!Crystal', index: 0, pattern: 1 }, stepAnime: true, list: [
@@ -126,6 +151,7 @@ export async function apply(ctx, maps) {
       E.page({ image: { ...BOSSIMG[D.key], dir: 2 }, stepAnime: true, list: bossList }),
       E.page({ conditions: { switch1Valid: true, switch1Id: D.sw } })
     ], `<AK Boss: ${BOSS_ENEMY[D.key]}, Schalter ${D.sw}>`));
+    if (tiefe.rettung) add(feldRettung(cave.entry.x, cave.entry.y));   // Tiefe: alte Spielstaende auf jetzt gesperrten Feldern
     D.mapId = id; D.cave = cave; D.out = out; D.pos = pos;
     maps[id] = { map, name: D.name, parentId: 0 };
   }
@@ -242,5 +268,6 @@ export async function afterShape(ctx, maps) {
   for (const c of scatter(ecells, { minDist: 22, seed: 555 })) {
     const list = troopsFor(c.key); const e = enemyEvent(list[(c.x * 13 + c.y * 7) % list.length]); e.x = c.x; e.y = c.y; w.events.push(e); enemiesN++;
   }
+  lore = weitereGedenksteine({ ctx, w, reach, okBorder, LORE, lore });   // Fundstücke: nach den Gegnern, damit deren Verteilung gleich bleibt
   console.log(`  Erreichbar: ${cnt} Felder. Versteckte Truhen: ${chests}. Gedenksteine: ${lore}. Sichtbare Gegner in der Welt: ${enemiesN}.`);
 }

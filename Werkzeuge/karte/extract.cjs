@@ -89,6 +89,13 @@ function translate(list, ctx, sum) {
         if (who) sum.who.add(who);
         break;
       }
+      case 105: {   // Lauftext (v0.2: Vorspann im Traum, Abspann beim Fest)
+        const lines = [];
+        while (list[i + 1] && list[i + 1].code === 405) lines.push(list[++i].parameters[0]);
+        out.push([ind, 'msg', { who: 'Lauftext', lines, face: null }]);
+        break;
+      }
+      case 405: case 505: break;   // Lauftext-Zeile ohne Kopf; Schritte einer Bewegungsroute (stehen schon unter 205)
       case 102: out.push([ind, 'choice', p[0]]); break;
       case 402: out.push([ind, 'when', `Wahl „${p[1]}“`]); break;
       case 403: out.push([ind, 'when', 'Bei Abbruch']); break;
@@ -235,6 +242,7 @@ function classify(ev, sum, mapId) {
   if (/Boss$/.test(n)) return 'boss';
   if (/^Truhe/.test(n) || anyImg?.ch === '!Chest') return 'chest';
   if (/^Heilkristall/.test(n)) return 'crystal';
+  if (ev.pages.some(p => (p.trigger === 3 || p.trigger === 4) && p.list.some(c => c.code === 121 && c.parameters[0] <= 30 && 30 <= c.parameters[1] && c.parameters[2] === 0))) return 'auto';   // Zwischensequenz (Szenenschalter SW 30 an)
   if (sum.to) {
     if (sum.to.map >= 300) return 'dungeon';
     if (sum.to.map === 0 && !isWorld(mapId)) return 'exit';
@@ -252,6 +260,10 @@ function classify(ev, sum, mapId) {
   if (sum.heal) return 'healer';
   if (sum.needs.length && sum.takes.length) return 'quest';
   if (sum.vehicle) return 'ship';
+  if (/^Untersuchen:/.test(n)) return 'object';          // Innenraeume v0.2: untersuchbare Moebel, kein Bewohner
+  // Kulisse ohne Befehle (v0.2 Geschichte: Fackeln und Irrlichter im Traum, Laternen beim Fest): nur Objektbilder (!) oder Kacheln, keine Figur
+  if (anyImg && ev.pages.every(p => !p.list.some(c => c.code !== 0)) &&
+      !ev.pages.some(p => p.image.characterName && !/^[!$]*!/.test(p.image.characterName))) return 'object';
   if (anyImg) return 'npc';
   if (ev.pages.some(p => p.trigger === 3 || p.trigger === 4)) return 'auto';
   return 'object';
@@ -319,10 +331,10 @@ for (const inf of infos) {
   const m = maps[inf.id];
   const [town, house] = inf.name.includes(':') ? inf.name.split(':').map(s => s.trim()) : [null, inf.name];
   subMaps[inf.id] = {
-    id: inf.id, name: house, full: inf.name, town, kind: inf.id >= 300 ? 'dungeon' : 'interior', w: m.width, h: m.height,
+    id: inf.id, name: house, full: inf.name, town, kind: /<Prolog>/.test(m.note || '') ? 'traum' : inf.id >= 300 ? 'dungeon' : 'interior', w: m.width, h: m.height,
     ts: tilesets[m.tilesetId]?.name, bgm: m.autoplayBgm ? m.bgm.name : null, bgs: m.autoplayBgs ? m.bgs.name : null,
     display: m.displayName, enc: m.encounterList.map(x => x.troopId),
-    events: m.events.filter(Boolean).map(ev => convertEvent(ev, inf.id)),
+    events: m.events.filter(Boolean).filter(ev => !/^Deko:/.test(ev.name)).map(ev => convertEvent(ev, inf.id)),   // Deko (Licht, Feuer): kein Marker
   };
 }
 // Eingaenge: von wo aus der Welt fuehrt der Weg in jede Karte
@@ -345,7 +357,7 @@ const db = {
   common: pick(commons, x => ({ n: x.name, trig: x.trigger, lines: translate(x.list, {}, { who: new Set(), gives: [], takes: [], needs: [], battles: [] }) })),
 };
 
-const start = { ...toWorld(sys.startMapId, sys.startX, sys.startY) };
+const ws = require('../world/teststart.cjs').weltStart(), start = { ...toWorld(ws.mapId, ws.x, ws.y) };   // Weltstart (v0.2: Notiz der Startkarte, Start im Traum)
 const out = { title: sys.gameTitle, start, world: { w: COLS * K, h: ROWS * K, K }, towns: townList, worldEvents, maps: subMaps, db };
 const file = (require.main === module && process.argv[2]) || path.join(__dirname, '../../Builds/karte-cache/data.json');
 fs.mkdirSync(path.dirname(file), { recursive: true });

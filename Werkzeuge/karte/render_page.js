@@ -80,6 +80,13 @@
     const cv = document.createElement('canvas');
     cv.width = w * TW; cv.height = h * TW;
     const ctx = cv.getContext('2d');
+    // Parallaxe unter den Kacheln (v0.2: Sternenhimmel im Traum, dunkler Abgrund in Zwergenmine, Eisgrotte und Schattenturm).
+    // Im Spiel wandert sie mit der Kamera; hier gekachelt ab dem Kartenursprung, damit leere Felder nicht durchsichtig bleiben.
+    if (m.parallaxName) {
+      const pim = (await loadBmp('img/parallaxes/' + encodeURIComponent(m.parallaxName) + '.png'))._image;
+      ctx.save(); ctx.translate(-((ox * TW) % pim.width), -((oy * TW) % pim.height));
+      ctx.fillStyle = ctx.createPattern(pim, 'repeat'); ctx.fillRect(0, 0, cv.width + pim.width, cv.height + pim.height); ctx.restore();
+    }
     ctx.drawImage(tm._lowerBitmap.canvas, 0, 0);
     // Events, deren Grafik in den Ausschnitt ragen kann (auch eine Reihe darunter und eine Spalte daneben)
     const evs = m.events.filter(e => e && e.x >= ox - 2 && e.x < ox + w + 2 && e.y >= oy && e.y < oy + h + 2)

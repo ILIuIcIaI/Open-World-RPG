@@ -10,7 +10,7 @@ const worldKey = new Set(data.worldEvents.map(e => `${e.x},${e.y},${e.n}`));
 for (const inf of infos) {
   const m = JSON.parse(fs.readFileSync(path.join(PROJ, 'data', `Map${String(inf.id).padStart(3, '0')}.json`), 'utf8'));
   for (const ev of m.events) {
-    if (!ev) continue; total++;
+    if (!ev || /^Deko:/.test(ev.name)) continue; total++;   // Deko (Innenraeume v0.2): absichtlich ohne Marker, im Kartenbild sichtbar
     if (inf.id <= 25) {
       const cx = (inf.id - 1) % 5, cy = Math.floor((inf.id - 1) / 5), wx = cx * K + ev.x - R, wy = cy * K + ev.y - R;
       const core = ev.x >= R && ev.x < R + K && ev.y >= R && ev.y < R + K;

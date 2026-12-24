@@ -1,9 +1,10 @@
 // Grundbausteine fuer den Weltgenerator: Welt-Raster, Autotiles, Rendern, Teilkarten schreiben.
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { tiles, png, render } from './mcp.mjs';
 
-export const PROJ = 'C:/Claude/RPG Maker/RPG Maker MV/Open-World-RPG/Projekt';
+export const PROJ = decodeURIComponent(new URL('../../Projekt', import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1');   // relativ zum Werkzeug-Ordner
 export const TS_OUTSIDE = 2;
 
 // ---------- Kachel-Kurzschreibweisen ----------
@@ -125,6 +126,17 @@ export function emptyMap({ width, height, data, tilesetId = TS_OUTSIDE, displayN
 }
 
 // Kompakte JSON-Ausgabe wie der Editor (Zahlenreihe ohne Leerzeichen)
+// FNV-1a (32 Bit) ueber alle Kartendateien data/MapNNN.json in Nummernfolge, auf 8 Stellen, nie 0.
+// gen_world.mjs schreibt sie als System.json versionId, check.mjs prueft sie.
+export function kartenPruefsumme(dataDir = path.join(PROJ, 'data')) {
+  let h = 0x811c9dc5;
+  for (const f of fs.readdirSync(dataDir).filter(n => /^Map\d{3}\.json$/.test(n)).sort()) {
+    const b = fs.readFileSync(path.join(dataDir, f));
+    for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+  }
+  return (h % 100000000) || 1;
+}
+
 export function writeMap(id, map) {
   const f = path.join(PROJ, 'data', `Map${String(id).padStart(3, '0')}.json`);
   fs.writeFileSync(f, JSON.stringify(map));

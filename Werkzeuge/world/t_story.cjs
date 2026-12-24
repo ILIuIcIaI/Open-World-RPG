@@ -1,6 +1,6 @@
 // Hauptgeschichte automatisch: Aelteste, alle Bosse (Siegel), alle Mitstreiter, Laden, Gasthaus, Truhe, Schattenturm, Ende.
 const fs = require('fs');
-const P = 'C:/Claude/RPG Maker/RPG Maker MV/Open-World-RPG/Projekt/data/';
+const P = require('path').join(__dirname, '../../Projekt/data/');
 const mapJ = id => JSON.parse(fs.readFileSync(P + `Map${String(id).padStart(3, '0')}.json`, 'utf8'));
 const infos = JSON.parse(fs.readFileSync(P + 'MapInfos.json', 'utf8'));
 function whereWorld(pred) { for (let id = 1; id <= 25; id++) { const e = mapJ(id).events.find(e => e && pred(e) && e.x >= 12 && e.y >= 12 && e.x < 212 && e.y < 212); if (e) return { id, x: e.x, y: e.y, name: e.name }; } return null; }

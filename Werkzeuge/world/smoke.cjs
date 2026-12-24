@@ -1,9 +1,12 @@
 // Stummer Spieltest im Headless-Chrome: Start, Einleitung, Karte, Bildschirmfotos, Fehler.
-// Aufruf: node smoke.cjs <url> <outDir> [script.js]   (script.js: zusaetzliche Testschritte, bekommt {ev, key, shot, sleep})
+// Aufruf: node smoke.cjs <url> <outDir> [script.js] [--ohne-prolog]   (script.js: zusaetzliche Testschritte, bekommt {ev, key, shot, sleep})
+// Neues Spiel (v0.2): Traum, Aufwachen im Elternhaus und Dorfmorgen werden durchgeklickt (hoechstens 300 s); --ohne-prolog setzt
+// Einleitung, Traum und Dorfmorgen als gesehen und springt direkt zum Weltstart (teststart.cjs).
 const { spawn } = require('child_process');
 const path = require('path'); const os = require('os'); const fs = require('fs');
-const [url, outDir, extra] = process.argv.slice(2);
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe', PORT = 9336;
+const [url, outDir, extra] = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const OHNE_PROLOG = process.argv.includes('--ohne-prolog'), START = require('./teststart.cjs');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe', PORT = +process.env.SMOKE_CDP || 9336;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(outDir, { recursive: true });
 (async () => {
@@ -28,16 +31,29 @@ fs.mkdirSync(outDir, { recursive: true });
   await send('Page.bringToFront'); await ev('window.focus(); document.body.focus(); true');
   await sleep(1200);
   await shot('01-titel.png');
-  await key('Enter'); await sleep(600);
-  if (await ev('SceneManager._scene.constructor === Scene_Title')) { console.log('(Taste kam nicht an, starte direkt)'); await ev('SceneManager._scene._commandWindow.processOk(); true'); }
+  if (OHNE_PROLOG) await ev(`(function(){ var s = SceneManager._scene; DataManager.setupNewGame(); ${START.ohneProlog()} s._commandWindow.close(); s.fadeOutAll(); SceneManager.goto(Scene_Map); return true; })()`);
+  else { await key('Enter'); await sleep(600); }
+  if (!OHNE_PROLOG && await ev('SceneManager._scene.constructor === Scene_Title')) { console.log('(Taste kam nicht an, starte direkt)'); await ev('SceneManager._scene._commandWindow.processOk(); true'); }
   for (let i = 0; i < 100; i++) { await sleep(200); if (await ev('!!(SceneManager._scene.constructor === Scene_Map && SceneManager._sceneStarted)')) break; }
   await sleep(1500);
   await shot('02-start.png');
-  const msg = await ev('$gameMessage.allText()');
-  // Einleitung wegklicken
-  for (let i = 0; i < 12 && await ev('$gameMessage.isBusy() || $gameMap.isEventRunning()'); i++) { await key('Enter'); await sleep(300); }
+  let msg = await ev('$gameMessage.allText()');
+  // Anfang wegklicken: Nachrichten bestaetigen, bis Jorin auf der Weltkarte steht und keine Szene mehr laeuft. Steht er nach dem
+  // Aufwachen frei im Elternhaus, geht es per Ortswechsel zum Weltstart (dort laeuft der Dorfmorgen).
+  { const ws = START.weltStart(), t0 = Date.now(); let gewechselt = false;
+    while (Date.now() - t0 < 300000) {
+      const z = JSON.parse(await ev('JSON.stringify({ busy: $gameMessage.isBusy(), lauf: $gameMap.isEventRunning() || $gamePlayer.isTransferring() || SceneManager.isSceneChanging() || SceneManager._scene.constructor !== Scene_Map, welt: $gameMap.mapId() <= 25, intro: $gameSwitches.value(16), text: $gameMessage.allText() })'));
+      if (!msg && z.text) msg = z.text;
+      if (z.busy) { await key('Enter'); await sleep(250); continue; }
+      if (z.lauf) { await sleep(250); continue; }
+      if (z.welt) break;
+      if (z.intro && !gewechselt) { gewechselt = true; await ev(`$gamePlayer.reserveTransfer(${ws.mapId}, ${ws.x}, ${ws.y}, 2, 0); true`); }
+      await sleep(250);
+    }
+    console.log(`Anfang: ${((Date.now() - t0) / 1000).toFixed(0)} s` + (gewechselt ? ' (Elternhaus per Ortswechsel verlassen)' : '')); }
+  await sleep(800);
   await shot('03-nach-intro.png');
-  const st = await ev('JSON.stringify({map: $gameMap.mapId(), x: $gamePlayer.x, y: $gamePlayer.y, intro: $gameSwitches.value(16), events: $gameMap.events().length})');
+  const st = await ev('JSON.stringify({map: $gameMap.mapId(), x: $gamePlayer.x, y: $gamePlayer.y, intro: $gameSwitches.value(16), traum: $gameSwitches.value(23), dorfmorgen: $gameSwitches.value(24), szene: $gameSwitches.value(30), events: $gameMap.events().length})');
   console.log('Einleitung:', msg.slice(0, 120).replace(/\n/g, ' | '));
   console.log('Zustand:', st);
   if (extra) await require(path.resolve(extra))({ ev, key, shot, sleep, send });

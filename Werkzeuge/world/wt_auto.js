@@ -17,6 +17,39 @@
   Game_Actor.prototype.isAutoBattle = function() { return true; };
   var _bs = BattleManager.setup;
   BattleManager.setup = function(t, e, l) { A.battles++; A.lastTroop = $dataTroops[t] && $dataTroops[t].name; return _bs.apply(this, arguments); };
+  // Fliehen wie ein Spieler (Zusammenfuehren 2): Laeuft ein Kampf aussichtslos und darf man fliehen, waehlt der Autopilot zu
+  // Beginn der Runde "Fliehen" (MV: processEscape, Erfolg nach Gewandtheit, jeder Fehlversuch +10 %). Aussichtslos: Nach dem
+  // bisherigen Verlauf faellt die Gruppe vor den Gegnern und in hoechstens drei Runden; vor der ersten Runde nur bei klarer
+  // Uebermacht nach den Werten (Angriff a.atk*4 - b.def*2). Ein Gegner auf der Karte verschwindet nach der Flucht wie nach einem Sieg.
+  A.fluchten = 0; A.fluchtLog = [];
+  function summeHp(l) { return l.reduce(function(s, b) { return s + b.hp; }, 0); }
+  A.aussichtslos = function() {
+    var p = $gameParty.aliveMembers(), f = $gameTroop.aliveMembers(), k = A.kampf;
+    if (!p.length || !f.length || !k) return false;
+    var hp = summeHp(p), hf = summeHp(f);
+    if (k.runden > 0) {
+      var vp = Math.max(1, (k.hpP - hp) / k.runden), vf = Math.max(1, (k.hpF - hf) / k.runden);
+      return hp / vp < hf / vf && hp / vp <= 3;
+    }
+    var dmg = function(a, b) { return Math.max(1, a.atk * 4 - b.def * 2, a.mat * 4 - b.mdf * 2); }, dp = 0, df = 0;
+    p.forEach(function(a) { var s = 0; f.forEach(function(e) { s += dmg(a, e); }); dp += s / f.length; });
+    f.forEach(function(e) { var s = 0; p.forEach(function(a) { s += Math.max(1, e.atk * 4 - a.def * 2); }); df += s / p.length; });
+    return (hp / df) * 2 < hf / dp;
+  };
+  var _si = BattleManager.startInput;
+  BattleManager.startInput = function() {
+    var k = A.kampf;
+    if (!k || k.nr !== A.battles) k = A.kampf = { nr: A.battles, hpP: summeHp($gameParty.aliveMembers()), hpF: summeHp($gameTroop.aliveMembers()), runden: 0 };
+    else k.runden++;
+    if (!this._surprise && this.canEscape() && A.aussichtslos()) {
+      this._phase = 'input'; $gameParty.makeActions(); $gameTroop.makeActions(); this.clearActor();
+      var ok = this.processEscape();
+      A.fluchtLog.push(A.lastTroop + ' Runde ' + (k.runden + 1) + (ok ? ': geflohen' : ': Flucht misslungen'));
+      if (ok) A.fluchten++;
+      return;
+    }
+    _si.call(this);
+  };
 
   function scene() { return SceneManager._scene; }
   function isWorld() { return window.WeltNahtlos && WeltNahtlos.isWorldMap($gameMap.mapId()); }
@@ -205,7 +238,7 @@
   A.status = function() {
     var s = scene(), w = isWorld() && $gameMap.mapId() ? A.worldPos() : null;
     return { scene: s && s.constructor.name, map: $gameMap.mapId(), x: $gamePlayer.x, y: $gamePlayer.y, wx: w && w.x, wy: w && w.y, idle: A.idle(), route: !!A.route, ri: A.ri,
-      len: A.route ? A.route.length : 0, arrived: A.arrived, err: A.err, vehicle: $gamePlayer.isInVehicle(), battles: A.battles, repairs: A.repairs, mapChanged: A.mapChanged };
+      len: A.route ? A.route.length : 0, arrived: A.arrived, err: A.err, vehicle: $gamePlayer.isInVehicle(), battles: A.battles, repairs: A.repairs, mapChanged: A.mapChanged, fluchten: A.fluchten };
   };
   return 'ok';
 })();
@@ -225,5 +258,16 @@
   Game_Action.prototype.apply = function(target) {
     _ap.call(this, target);
     try { var r = target.result(), it = this.item(); A.blog.push('  -> ' + (target.isActor() ? target.name() : target.originalName()) + ': ' + (it ? it.name : '') + ' ' + (r.missed ? 'verfehlt' : r.evaded ? 'ausgewichen' : (r.hpDamage + ' Schaden')) + (r.critical ? ' krit' : '')); if (A.blog.length > 80) A.blog.shift(); } catch (e) {}
+  };
+})();
+
+(function() {
+  // Rundenprotokoll (Balance-Messung v0.2): je Kampf Gruppe, Runden und Ausgang in A.kampfLog (A.log bleibt fuer Marken)
+  var A = window.__auto; if (!A || A.kampfLog) return;
+  A.kampfLog = [];
+  var _eb = BattleManager.endBattle;
+  BattleManager.endBattle = function(result) {
+    try { var id = $gameTroop._troopId; A.kampfLog.push({ truppe: id, name: $dataTroops[id] && $dataTroops[id].name, runden: $gameTroop.turnCount(), sieg: result === 0 }); if (A.kampfLog.length > 400) A.kampfLog.shift(); } catch (e) {}
+    return _eb.call(this, result);
   };
 })();

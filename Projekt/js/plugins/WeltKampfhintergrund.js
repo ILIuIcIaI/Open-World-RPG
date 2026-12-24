@@ -7,7 +7,8 @@
  *
  * @help
  * Auf den Welt-Teilkarten bestimmt die Region unter der Figur den
- * Kampfhintergrund (Region = Gebiet). Andere Karten nutzen ihre eigene
+ * Kampfhintergrund (Region = Gebiet). Auf Strassen, Bruecken, Seen und in
+ * Orten zaehlt das Gebiet ringsum. Andere Karten nutzen ihre eigene
  * Einstellung ("Kampfhintergrund festlegen").
  */
 (function() {
@@ -25,11 +26,31 @@
         11: ['Wasteland', 'Cliff'],      // Berge
         14: ['DemonicWorld', 'DemonicWorld'] // Schattenland
     };
+    // Strassen, Bruecken und Orte haben Region 0, Seen und Fluesse 12/13: dann zaehlt das Gebiet ringsum
+    // (naechster Ring mit bekannter Region, dort die haeufigste), sonst Wiese.
+    function regionNear(x, y) {
+        var r = $gameMap.regionId(x, y);
+        if (BY_REGION[r]) return r;
+        for (var d = 1; d <= 10; d++) {
+            var count = {}, best = 0;
+            for (var dy = -d; dy <= d; dy++) {
+                for (var dx = -d; dx <= d; dx++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+                    var q = $gameMap.regionId(x + dx, y + dy);
+                    if (!BY_REGION[q]) continue;
+                    count[q] = (count[q] || 0) + 1;
+                    if (!best || count[q] > count[best]) best = q;
+                }
+            }
+            if (best) return best;
+        }
+        return 4;
+    }
     function worldPair() {
         if (!window.WeltNahtlos || !WeltNahtlos.isWorldMap($gameMap.mapId())) return null;
-        var r = $gameMap.regionId($gamePlayer.x, $gamePlayer.y);
-        return BY_REGION[r] || BY_REGION[4];
+        return BY_REGION[regionNear($gamePlayer.x, $gamePlayer.y)];
     }
+    window.WeltKampfhintergrund = { regionNear: regionNear };
     var _b1 = Spriteset_Battle.prototype.battleback1Name;
     Spriteset_Battle.prototype.battleback1Name = function() {
         var p = worldPair();

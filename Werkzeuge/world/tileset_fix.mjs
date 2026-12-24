@@ -2,6 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { PROJ } from './lib.mjs';
+import { dungeonVorsprungFlags } from './tiefe_orte.mjs';   // --- Tiefe (Punkt 3), B3 ---
 
 export function fixTilesets() {
   const f = path.join(PROJ, 'data/Tilesets.json');
@@ -22,5 +23,6 @@ export function fixTilesets() {
     const base = 5888 + (kind - 80) * 48;
     for (let s = 0; s < 48; s++) fl[base + s] = (fl[base + s] & ~0x10) | 0x0f;
   }
+  dungeonVorsprungFlags(dun);   // Tiefe B3: Dungeon-Vorspruenge 116-119 bekommen wieder ihre RTP-Kantenflags
   fs.writeFileSync(f, JSON.stringify(ts));
 }

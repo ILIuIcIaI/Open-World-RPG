@@ -132,6 +132,7 @@ const IMG = /*__IMG__*/null;
 (function () {
 'use strict';
 const D = DATA, db = D.db;
+if (D.title) { const kopf = D.title + ' · Karte' + (D.version ? ' v' + D.version : ''); document.title = kopf; document.querySelector('h1').textContent = kopf; }
 const W = D.world.w, H = D.world.h, CHUNK = D.world.K;
 const PX = { world: 8, overview: 2, town: 48, crop: 24, interior: 48, dungeon: 24 };
 const $ = s => document.querySelector(s);
@@ -569,7 +570,7 @@ function offers(m) {
 function offerHtml(m) { return offers(m).map(esc).join(' · '); }
 
 function showMapInfo(m) {
-  let h = `<span class="badge">${m.kind === 'dungeon' ? '🕳️ Dungeon' : '🏠 Innenraum'}</span><h2>${esc(m.name)}</h2><div class="where">${esc(m.full)} · ${m.w} × ${m.h} Felder</div>`;
+  let h = `<span class="badge">${m.kind === 'dungeon' ? '🕳️ Dungeon' : m.kind === 'traum' ? '🌙 Traum' : '🏠 Innenraum'}</span><h2>${esc(m.name)}</h2><div class="where">${esc(m.full)} · ${m.w} × ${m.h} Felder</div>`;
   const f = [];
   if (m.town) f.push(['Ort', `<a class="ref" data-town="${esc(m.town)}">${esc(m.town)}</a>`]);
   f.push(['Musik', m.bgm ? esc(m.bgm) : 'läuft weiter (keine eigene)']);
@@ -627,6 +628,8 @@ function showOverview() {
     h += `<h3>Gefährten</h3><ul class="list">${rec.map(o => li(o, esc(o.e.recruit + ' · ' + (o.map ? D.maps[o.map].full : (o.e.town || 'Welt'))))).join('')}</ul>`;
     const sh = allEv.filter(o => o.e.k === 'ship');
     if (sh.length) h += `<h3>Schiff</h3><ul class="list">${sh.map(o => li(o, esc(whereText(o.map, o.e)))).join('')}</ul>`;
+    const tr = all.filter(m => m.kind === 'traum');   // v0.2: Ein neues Spiel beginnt im Traum (keine Tür führt hinein)
+    if (tr.length) h += `<h3>Spielbeginn</h3><ul class="list">${tr.map(m => `<li data-open="${m.id}"><span class="ic">🌙</span><div><div>${esc(m.name)}</div><div class="sub">Traum vor dem Aufwachen in Lindenfeld</div></div></li>`).join('')}</ul>`;
   } else if (ovTab === 'dungeons') {
     const ds = all.filter(m => m.kind === 'dungeon');
     h += `<ul class="list">` + ds.map(m => {
@@ -683,7 +686,7 @@ function runSearch(q) {
   const res = searchIndex().filter(o => o.e.k !== 'enemy' || q.length > 2).filter(o => o.txt.includes(q)).slice(0, 200);
   let h = `<h2>Suche: „${esc(q)}“</h2><div class="where">${res.length + maps.length + towns.length} Treffer</div>`;
   if (towns.length) h += `<ul class="list">${towns.map(t => `<li data-town="${esc(t.name)}"><span class="ic">📍</span><div>${esc(t.name)}</div></li>`).join('')}</ul>`;
-  if (maps.length) h += `<ul class="list">${maps.map(m => `<li data-open="${m.id}"><span class="ic">${m.kind === 'dungeon' ? '🕳️' : '🏠'}</span><div><div>${esc(m.full)}</div><div class="sub">${esc(offers(m).join(' · '))}</div></div></li>`).join('')}</ul>`;
+  if (maps.length) h += `<ul class="list">${maps.map(m => `<li data-open="${m.id}"><span class="ic">${m.kind === 'dungeon' ? '🕳️' : m.kind === 'traum' ? '🌙' : '🏠'}</span><div><div>${esc(m.full)}</div><div class="sub">${esc(offers(m).join(' · '))}</div></div></li>`).join('')}</ul>`;
   h += `<ul class="list">${res.map(o => `<li data-sel='${JSON.stringify({ map: o.map, id: o.e.id, x: o.e.x, y: o.e.y })}'><span class="ic">${KIND[o.e.k].ic}</span><div><div>${esc(titleOf(o.e))}</div><div class="sub">${esc(whereText(o.map, o.e))} · ${esc(summaryOf(o.e))}</div></div></li>`).join('')}</ul>`;
   setPanel(h);
 }

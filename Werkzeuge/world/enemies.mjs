@@ -2,10 +2,13 @@
 // Fuer das spaetere Action-Kampfsystem traegt jedes Gegner-Event die Notiz <AK Nest: gegnerId, anzahl, radius>.
 import fs from 'fs';
 import * as E from './events.mjs';
-import { rng } from './lib.mjs';
+import { rng, PROJ } from './lib.mjs';
 
 const TRP = JSON.parse(fs.readFileSync(new URL('./troops.json', import.meta.url), 'utf8'));
-const TROOPS = JSON.parse(fs.readFileSync('C:/Claude/RPG Maker/RPG Maker MV/Open-World-RPG/Projekt/data/Troops.json', 'utf8'));
+const TROOPS = JSON.parse(fs.readFileSync(new URL('../../Projekt/data/Troops.json', import.meta.url), 'utf8'));
+const ENEMIES = JSON.parse(fs.readFileSync(new URL('../../Projekt/data/Enemies.json', import.meta.url), 'utf8'));
+// Lebenspunkte einer Gegnergruppe (Summe der Mitglieder), fuer die gleichmaessige Verteilung in Dungeons (content.mjs)
+export const troopHp = id => TROOPS[id].members.reduce((s, m) => s + ENEMIES[m.enemyId].params[0], 0);
 // Gegner-Nr. -> Figur auf der Karte
 const M = i => ({ name: 'Monster', index: i });
 const SPRITE = { 1: M(1), 2: M(1), 3: M(0), 4: M(0), 5: M(1), 6: M(1), 7: M(0), 8: M(2), 9: M(3), 10: M(6), 11: M(5), 12: M(3), 13: M(6),

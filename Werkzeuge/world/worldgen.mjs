@@ -2,6 +2,7 @@
 // Exportiert buildWorld(); Orte, Events usw. kommen aus eigenen Modulen (towns.mjs, events.mjs).
 import { World, A, B, C, A5, fbm, rng, valueNoise } from './lib.mjs';
 import { DRAFTS, BI, buildBiomes } from './drafts.mjs';
+import { fuelleTaeler, kuerzeBachWaende, markiereWasserfaelle, klammBruecken, brueckenStuetzen, klippenDeko, STAIRS_BY_WALL } from './tiefe_welt.mjs';   // --- Tiefe (Punkt 3) ---
 
 export const K = 200, R = 12, COLS = 5, ROWS = 5;
 export const WW = COLS * K, WH = ROWS * K;          // Weltgroesse ohne Rand
@@ -103,10 +104,17 @@ export function buildWorld({ seed = 1 } = {}) {
       if (BIO[i] === BI.FOREST || BIO[i] === BI.MOUNTAIN) BIO[i] = lv ? (isCold(bio(t.mx, t.my)) ? BI.SNOW : BI.MOUNTAIN) : BI.MEADOW;
     }
   }
+  // --- Tiefe (Punkt 3) --- Taeler auffuellen (A3): sonst enden Waende nach 1/3/5 Reihen auf der naechsten Hochflaeche
+  // TALQ (Nachbesserung 1): Quelle der aufgefuellten Talfelder, fuer die Farbe der Oberseite beim Bodenmalen (talKind)
+  const TALQ = new Int32Array(N);
+  const tiefeLog = { taeler: fuelleTaeler({ L, BIO, TOWN, MW, MH, isWater, quelle: TALQ }) };
 
   // ---------- Kachel der Oberseite je Feld ----------
-  const topKind = (x, y) => {
-    const i = y * MW + x, b = BIO[i], lv = L[i];
+  const topKind = (x, y) => topKindVon(BIO[y * MW + x], L[y * MW + x], x, y);
+  // aufgefuelltes Talfeld: Art der Hochflaeche, aus der es aufgefuellt wurde, mit der eigenen Hoehe (nur fuers Malen der Oberseite;
+  // BIO und alles, was davon abhaengt, bleiben unveraendert, damit Bewuchs, Ereignisse und Zufallsfolge gleich bleiben)
+  const talKind = (x, y) => { let j = y * MW + x, n = 0; while (TALQ[j] && n++ < 12) j = TALQ[j] - 1; return topKindVon(BIO[j], L[y * MW + x], x, y); };
+  function topKindVon(b, lv, x, y) {
     if (b === BI.CURSED) return TOP.cursed;
     if (isCold(b)) return TOP.snow;
     if (b === BI.MOUNTAIN) {
@@ -133,6 +141,7 @@ export function buildWorld({ seed = 1 } = {}) {
       WALLK[j] = kind;
     }
   }
+  tiefeLog.bachwaende = kuerzeBachWaende({ WALLK, BIO, MW, MH });   // --- Tiefe (Punkt 3) --- keine 1-Reihen-Waende ueber Baechen (A3)
   // ---------- Huegel: Treppe an der Suedseite ----------
   const HILLSTAIR = [];
   {
@@ -144,7 +153,7 @@ export function buildWorld({ seed = 1 } = {}) {
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = (y + dy) * MW + x + dx; if (!seen[j] && L[j] === 1 && (BIO[j] === BI.MEADOW || BIO[j] === BI.STEPPE)) { seen[j] = 1; comp.push(j); } } }
       if (comp.length < 16) continue;
       // Wandspalten unterhalb des Huegels: 2 Wandfelder, darunter begehbares Tiefland, links/rechts ebenfalls Wand
-      const opts = comp.filter(i => WALLK[i + MW] && WALLK[i + 2 * MW] && !WALLK[i + 3 * MW] && L[i + 3 * MW] === 0 && !isWater(BIO[i + 3 * MW]) && WALLK[i + MW - 1] && WALLK[i + MW + 1]);
+      const opts = comp.filter(i => WALLK[i + MW] && WALLK[i + 2 * MW] && !WALLK[i + 3 * MW] && L[i + 3 * MW] === 0 && !isWater(BIO[i + 3 * MW]) && WALLK[i + MW - 1] && WALLK[i + MW + 1] && !isWater(BIO[i + MW]) && !isWater(BIO[i + 2 * MW]));   // Tiefe: nie im Wasser
       if (!opts.length) continue;
       const c = opts[Math.floor(opts.length / 2)];
       HILLSTAIR.push(c + MW, c + 2 * MW);
@@ -234,6 +243,10 @@ export function buildWorld({ seed = 1 } = {}) {
     }
   }
 
+  // --- Tiefe (Punkt 3) --- Wasserfaelle (A4, Strassentreppen bleiben Treppen) und Klammbruecken (B2), BRLV = Laufhoehe der Klammdecks
+  const BRLV = new Uint8Array(N);
+  const { WF, ...wfLog } = markiereWasserfaelle({ WALLK, BIO, ROAD, MW, MH }); tiefeLog.wasserfaelle = wfLog;
+  tiefeLog.klamm = klammBruecken({ paths, L, WALLK, WF, BIO, ROAD, roadDir, TOWN, towns, topKind, WALL_OF, BRLV, MW, MH, K, R, isWater });
 
   for (const i of HILLSTAIR) ROAD[i] = 3;
 
@@ -252,7 +265,7 @@ export function buildWorld({ seed = 1 } = {}) {
           else if (b === BI.DESERT || b === BI.BEACH) sand++; else if (isCold(b)) snow++; else if (b !== BI.SEA && b !== BI.SHALLOW) grass++;
         }
       }
-      const k = snow > grass && snow > sand ? 10 : sand > grass ? 8 : 0;
+      const k = snow > grass && snow > sand ? 4 : sand > grass ? 10 : 0;   // Tiefe (A3): Schnee A1 4, Sand A1 10
       for (const i of comp) WKIND[i] = k;
     }
   }
@@ -270,14 +283,34 @@ export function buildWorld({ seed = 1 } = {}) {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= MW || ny >= MH) continue;
         const j = ny * MW + nx; if (gDist[j] > gDist[i] + 1) { gDist[j] = gDist[i] + 1; q.push(j); } } } }
 
+  // Aufgefuelltes Talfeld (Nachbesserung 1): Art der Oberseite nach der Mehrheit der gleich hohen, nicht aufgefuellten Oberseiten
+  // in der Naehe (Fenster 7x7, notfalls 11x11 und 17x17), damit kein fremdfarbiger Fleck in der Hochflaeche bleibt (die Quelle
+  // allein liegt oft auf einer anders gefaerbten Hochflaeche darueber oder darunter). Kein kleineres Fenster: sonst wachsen die
+  // einzelnen Gras- und Schneefelder der Biomgrenzen, die es schon vorher gab, in das aufgefuellte Tal hinein. Bei Gleichstand
+  // gewinnt die Art der Quelle (talKind), ohne solche Nachbarn ebenso. Nur die Kachel aendert sich; BIO, Bewuchs, Ereignisse und
+  // die Zufallsfolge bleiben gleich.
+  const talMehrheit = (x, y) => {
+    const lv = L[y * MW + x], quelle = talKind(x, y);
+    for (const r of [3, 5, 8]) {
+      const zahl = new Map();
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue;
+        const j = yy * MW + xx; if (L[j] !== lv || TALQ[j] || WALLK[j] || isWater(BIO[j])) continue;
+        const k = topKind(xx, yy); zahl.set(k, (zahl.get(k) || 0) + 1);
+      }
+      let best = -1, bn = 0; for (const [k, n] of zahl) if (n > bn || (n === bn && k === quelle)) { best = k; bn = n; }
+      if (bn) return best;
+    }
+    return quelle;
+  };
   // ---------- Boden malen ----------
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const i = y * MW + x, b = BIO[i];
     let g0 = 0, g1 = 0;
-    if (WALLK[i]) g0 = A(WALLK[i]);
+    if (WALLK[i]) g0 = A(WF[i] || WALLK[i]);   // Tiefe (A4): Wasserfall statt Wand
     else if (b === BI.SEA || b === BI.SHALLOW) { g0 = A(8); if (landDist[i] > 5 + nC(x / 7, y / 7) * 3) g1 = A(1); }
     else if (b === BI.LAKE || b === BI.RIVER) { g0 = A(WKIND[i]); if (b === BI.LAKE && nearCount(x, y, 4, j => BIO[j] === BI.LAKE) === 81) g1 = A(1); }
-    else if (L[i] > 0) g0 = A(topKind(x, y));
+    else if (L[i] > 0) g0 = A(TALQ[i] ? talMehrheit(x, y) : topKind(x, y));
     else if (b === BI.DESERT || b === BI.BEACH) g0 = A(32);
     else g0 = A(16);
     // Ueberlagerungen
@@ -314,9 +347,8 @@ export function buildWorld({ seed = 1 } = {}) {
     const x = i % MW, y = (i / MW) | 0;
     if (ROAD[i] === 1) { w.L[1][i] = A(roadKind(i)); }
     else if (ROAD[i] === 3) {
-      // Treppe in der Wand: links/mitte/rechts je nach Nachbarn
-      const top = topKindAbove(x, y);
-      const st = STAIRS[top] || STAIRS[112];
+      // Treppe in der Wand: links/mitte/rechts je nach Nachbarn; Tiefe (A3): Treppenart = Wandart
+      const st = STAIRS_BY_WALL[WALLK[i]] || STAIRS_BY_WALL[120];
       const l = ROAD[i - 1] === 3, r = ROAD[i + 1] === 3;
       w.L[0][i] = A5(l && r ? st[1] : !l && r ? st[0] : l && !r ? st[2] : st[2] + 1);
       w.L[1][i] = 0;
@@ -327,7 +359,8 @@ export function buildWorld({ seed = 1 } = {}) {
       else { const u = ROAD[i - MW] === 2, dn = ROAD[i + MW] === 2; w.L[2][i] = A5(!u ? 5 : !dn ? 13 : 6); }
     }
   }
-  function topKindAbove(x, y) { for (let k = 1; k < 8; k++) { const j = (y - k) * MW + x; if (!WALLK[j] && L[j]) return topKind(x, y - k); } return 112; }
+  // --- Tiefe (Punkt 3) --- Brueckenstuetzen und Schneebruecken (A5)
+  tiefeLog.stuetzen = brueckenStuetzen({ w, ROAD, roadDir, BIO, L, MW, MH, isWater });
 
   // ---------- Pflanzen und Deko ----------
   const OCC = new Uint8Array(N);
@@ -365,6 +398,8 @@ export function buildWorld({ seed = 1 } = {}) {
     [base, base + 1, base + 8, base + 9].forEach((t, k) => { w.L[2][cells[k]] = B(t); OCC[cells[k]] = 1; CANOPY[cells[k]] = 1; });
     stats.canopy++;
   }
+  // --- Tiefe (Punkt 3) --- Klippenbewuchs und Risse (A7)
+  tiefeLog.bewuchs = klippenDeko({ w, WALLK, WF, ROAD, TOWN, BIO, MW, MH });
   for (let y = R; y < MH - R - 2; y++) for (let x = R; x < MW - R - 2; x++) {
     const i = y * MW + x; if (((OCC[i] & 1) && !CANOPY[i]) || ROAD[i] || TOWN[i] || WALLK[i]) continue;
     const b = BIO[i], dens = nD(x / 9, y / 9), r = rand(), lv = L[i];
@@ -428,5 +463,5 @@ export function buildWorld({ seed = 1 } = {}) {
     if (z === 0 && kind < 16 && kind !== 5 && kind !== 7 && kind !== 9 && kind !== 11 && kind !== 13 && kind !== 15) return 2000;
     return kind;
   };
-  return { w, BIO, L, ROAD, TOWN, OCC, WALLK, towns, dungeons, topKind, stats, paths, groupKey };
+  return { w, BIO, L, ROAD, TOWN, OCC, WALLK, towns, dungeons, topKind, stats, paths, groupKey, roadDir, WF, BRLV, tiefeLog };   // Tiefe: roadDir, WF, BRLV, tiefeLog
 }

@@ -20,7 +20,7 @@ if (!html) throw new Error('Aufruf: node walkthrough.cjs <spiel.html> <ausgabe.m
 const WORK = path.join(os.tmpdir(), 'owrpg-walk');
 fs.mkdirSync(WORK, { recursive: true });
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const PORT = 9351;
+const PORT = +process.env.WALK_CDP || 9351;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TURBO = TEST ? 4 : 1;
 const wait = ms => sleep(ms / TURBO);
@@ -57,6 +57,14 @@ async function waitWalk(maxMs) {
   fail('Laufen dauert zu lange: ' + JSON.stringify(await st()));
 }
 const adjOf = (wx, wy) => new Set(P.DIRS.map(d => (wy + P.DY[d]) * P.MW + wx + P.DX[d]));
+// Gefahrenkarte fuer die aktuelle Gruppe (wt_plan.cjs gefahrKarte): neu, sobald sich Stufe, Ausruestung oder Gruppe aendern
+let gefahr = { key: '', extra: null, nester: [] };
+async function gefahrNow() {
+  const party = JSON.parse(await ev('JSON.stringify($gameParty.members().map(function(a){ return { mhp: a.mhp, atk: a.atk, def: a.def, mat: a.mat, mdf: a.mdf }; }))'));
+  const key = JSON.stringify(party);
+  if (key !== gefahr.key) { gefahr = { key, ...P.gefahrKarte(party) }; log(`  Wege meiden ${gefahr.nester.length} starke Gegnergruppen (${[...new Set(gefahr.nester.map(e => e.troop))].length} Arten)`); }
+  return gefahr.extra;
+}
 // In der Welt zu einem Feld laufen (Nachbarfeld oder genau darauf)
 async function walkWorld(wx, wy, { adj = true, dash = true, goal = null } = {}) {
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -65,7 +73,7 @@ async function walkWorld(wx, wy, { adj = true, dash = true, goal = null } = {}) 
     const start = s.wy * P.MW + s.wx;
     const g = goal || (adj ? (A => i => A.has(i))(adjOf(wx, wy)) : i => i === wy * P.MW + wx);
     if (g(start)) return s;
-    const r = P.plan(start, g, 'walk');
+    const r = P.plan(start, g, 'walk', 4e6, await gefahrNow());
     if (!r) fail(`Kein Weg von ${s.wx},${s.wy} nach ${wx},${wy}`);
     const long = r.length > 120;
     if (long) { if (!walkWorld.noted) await mark('Zeitraffer: lange Wege laufen schneller'); walkWorld.noted = true; await speed(3); }
@@ -164,7 +172,7 @@ async function visit(destName, { choices = [], talk = null } = {}) {
   await enterDoor(destName);
   const evs = await localEvents();
   for (const e of evs) {
-    if (e.n === 'Ausgang') continue;
+    if (e.n === 'Ausgang' || e.n === 'Tier' || /^(Untersuchen|Deko):/.test(e.n)) continue;   // Innenraeume v0.2: Moebeltexte, Licht und Katze auslassen
     if (talk && !talk.includes(e.n)) continue;
     if (e.n === 'Truhe' && e.self) continue;
     await talkLocal(x => x.id === e.id, choices);
@@ -203,20 +211,36 @@ async function hunt(maxBattles, radius = 45, untilLevel = 0) {
   }
   return won;
 }
+// Training bis zur Zielstufe (Nachbesserung 1, 23.12.2026): Ein Lauf mit der Handy-HTML (Originalklang) ging mit Stufe 6 statt 7 in
+// die Wurzelruine, weil das Training nach einer Runde endete (keine Gegner mehr im Umkreis), und endete dort mit GAME OVER.
+// Jetzt bis zu 6 Runden mit wachsendem Umkreis; zwischen den Runden ausruhen (der Weg ins Gasthaus laedt die Weltkarte neu, besiegte
+// Gegner stehen wieder da) und zurueck zum Trainingsplatz. Weiter geht es erst mit erreichter Stufe, sonst bricht der Lauf mit
+// klarer Meldung ab, statt zu schwach in den Dungeon zu gehen.
 async function grind(level, why) {
   if (await leaderLevel() >= level) return;
   await mark(`Erst etwas Erfahrung sammeln (Ziel: Stufe ${level})`);
   await speed(3);
-  const n = await hunt(30, 60, level);
+  const platz = await st();
+  let n = 0;
+  for (let runde = 0; runde < 6 && await leaderLevel() < level; runde++) {
+    if (runde) {
+      log(`  Training Runde ${runde + 1}: Stufe ${await leaderLevel()}, ausruhen und weiter`);
+      await restIfWeak(true);
+      if (platz.wx !== null) { try { await walkWorld(platz.wx, platz.wy, { adj: true }); } catch (e) { log('  zurück zum Trainingsplatz nicht möglich:', e.message); } }
+    }
+    n += await hunt(30, [60, 80, 100, 120, 140, 160][runde], level);
+  }
   await speed(1);
-  log(`  Training: ${n} Kämpfe, jetzt Stufe ${await leaderLevel()} (Ziel ${level}${why ? ', ' + why : ''})`);
+  const lv = await leaderLevel();
+  log(`  Training: ${n} Kämpfe, jetzt Stufe ${lv} (Ziel ${level}${why ? ', ' + why : ''})`);
+  if (lv < level) fail(`Training: Zielstufe ${level} nicht erreicht (Stufe ${lv} nach ${n} Kämpfen)`);
 }
 // Heiler und Gasthaeuser (Innenraeume mit "Alle heilen"), fuer den Weg zurueck, wenn die Gruppe geschwaecht ist
 const HEALERS = (() => {
   const out = [];
   for (const mi of P.infos) {
     if (!mi || mi.id < 26 || mi.id >= 300) continue;
-    const m = JSON.parse(fs.readFileSync(path.join('C:/Claude/RPG Maker/RPG Maker MV/Open-World-RPG/Projekt/data', `Map${String(mi.id).padStart(3, '0')}.json`), 'utf8'));
+    const m = JSON.parse(fs.readFileSync(path.join(__dirname, '../../Projekt/data', `Map${String(mi.id).padStart(3, '0')}.json`), 'utf8'));
     for (const e of m.events) if (e && JSON.stringify(e.pages[0].list).includes('"code":314')) {
       const d = P.events.find(x => x.dest === mi.id && / Tür$/.test(x.name));
       if (d) out.push({ door: d, npc: e.name, inn: JSON.stringify(e.pages[0].list).includes('"code":125') });
@@ -337,13 +361,15 @@ const dun = n => P.events.find(e => e.name === n && e.dest >= 300);
 const CHAPTERS = [
   ['Lindenfeld', async () => {
     await mark('Lindenfeld – hier beginnt Jorins Reise');
-    await talkWorld('Älteste-Wegweiser Ole');
-    await mark('Die Älteste Berta wohnt im Norden des Dorfes');
+    await talkWorld('Ole');
+    await mark('Die Älteste Berta wohnt im Haus mit dem roten Dach');
     await enterDoor('Lindenfeld: Haus der Ältesten');
     await talkLocal('Älteste Berta');
-    await exitRoom();
-    await mark('Die Weltkarte zeigt, wo Jorin gerade steht');
-    await ev('$gameTemp.reserveCommonEvent(1); true'); await sleep(600); await wait(3500); await pressOk(); await waitIdle();
+    await mark('Vor Bertas Tür lauert ein Schatten');
+    await exitRoom();   // draussen: Schattenueberfall (Lernkampf), Berta vertreibt den Schatten
+    await waitIdle(300000);
+    await mark('Die Weltkarte zeigt, wo Jorin steht, dazu Ziel und Tipp');
+    await ev('$gameTemp.reserveCommonEvent(1); true'); await sleep(600); await waitIdle();
     await mark('Jedes Dorf steckt voller Funde: Fässer, Kisten, Körbe');
     const s = await st();
     const finds = P.events.filter(e => e.name === 'Fund' && Math.hypot(e.wx - s.wx, e.wy - s.wy) < 30);
@@ -357,7 +383,7 @@ const CHAPTERS = [
     await visit('Lindenfeld: Haus Weber');
     await mark('Haus Müller: eine Truhe mit Großvaters Ausrüstung');
     await visit('Lindenfeld: Haus Müller');
-    await mark('Haus Lindner: Kurt war früher viel unterwegs');
+    await mark('Haus Lindner: Kurt sucht ein Gegengift für seinen Bruder');
     await visit('Lindenfeld: Haus Lindner');
     await mark('In der Schmiede: bessere Ausrüstung kaufen');
     await shop('Lindenfeld: Schmiede', 'Schmied Bodo');
@@ -475,6 +501,16 @@ const CHAPTERS = [
     const b = P.events.find(e => e.name === 'Hafenmeisterin Bente');
     await sail(b.wx, b.wy);
   }],
+  ['Bertas Geheimnis', async () => {
+    // Geschichte S8: nach dem dritten Wendepunkt erzaehlt Berta ihr Geheimnis und gibt das Sternenbuch (fuer Finale und Fest)
+    await mark('Zurück nach Lindenfeld: Berta hat etwas zu erzählen');
+    await enterDoor('Lindenfeld: Haus der Ältesten');
+    await talkLocal('Älteste Berta');
+    if (!(await ev('$gameParty.hasItem($dataItems[31]) && $gameSwitches.value(21)'))) fail('Bertas Geständnis fehlt (Sternenbuch, Schalter 21)');
+    await mark('Im Regal fehlt jetzt ein Buch');
+    await talkLocal('Bücherregal');
+    await exitRoom();
+  }],
   ['Moorwinkel', async () => {
     await mark('Nach Westen ins Moor: Moorwinkel, das Pfahldorf');
     await mark('Haus Torf: Truhe');
@@ -510,13 +546,24 @@ const CHAPTERS = [
   ['Schattenturm', async () => {
     await mark('Alle sechs Siegel – auf zum Schattenturm');
     const t = P.events.find(e => e.name === 'Schattenturm');
+    await ev('__auto.choices = [0]; true');   // Torszene (S11): „Hinein!“
     await enterWorld(t);
+    if (!(await ev('$gameSwitches.value(9)'))) fail('Turmtor hat sich nicht geöffnet');
     await mark('Der Schattenturm');
+    // Abspann mitzaehlen (Lauftext im Fest, S13)
+    await ev('if (!window.__abspann) { window.__abspann = { n: 0, zeilen: 0 }; var _sm = Window_ScrollText.prototype.startMessage; Window_ScrollText.prototype.startMessage = function() { window.__abspann.n++; window.__abspann.zeilen = $gameMessage.allText().split("\\n").length; return _sm.call(this); }; } true');
     await dungeon('Schattenturm', { level: 18 });
-    const s = await waitIdle(600000);
-    log('Ende:', JSON.stringify(s), await ev('$gameSwitches.value(10)'));
-    if (!(await ev('$gameSwitches.value(10)'))) fail('Endboss-Schalter nicht gesetzt');
-    await mark('Geschafft – Morvak ist besiegt, die Grünmark ist gerettet');
+    const s = await waitIdle(900000);
+    const ende = JSON.parse(await ev('JSON.stringify({ karte: $gameMap.mapId(), endboss: $gameSwitches.value(10), fest: $gameSwitches.value(17), festFertig: $gameSwitches.value(18), szene: $gameSwitches.value(30), klinge: $gameActors.actor(1).hasWeapon($dataWeapons[17]), wendepunkte: $gameVariables.value(6), kerze: $gameSwitches.value(26), gefolge: $gamePlayer.followers().isVisible(), abspann: window.__abspann })'));
+    log('Ende:', JSON.stringify(s), JSON.stringify(ende));
+    const endkampf = JSON.parse(await ev('JSON.stringify((__auto.kampfLog || []).filter(function(k){ return k.truppe === 67; }))'));
+    log('  Endkampf gegen Morvak:', JSON.stringify(endkampf));
+    if (!ende.endboss) fail('Endboss-Schalter nicht gesetzt');
+    if (!ende.fest || !ende.festFertig || ende.karte !== 18) fail('Fest in Lindenfeld nicht vollständig: ' + JSON.stringify(ende));
+    if (!ende.abspann || ende.abspann.n < 1) fail('Abspann wurde nicht gezeigt');
+    if (ende.szene || !ende.gefolge) fail('Szene nach dem Abspann nicht sauber beendet: ' + JSON.stringify(ende));
+    if (!ende.klinge || ende.wendepunkte !== 6) fail('Morgenklinge oder Wendepunkte fehlen: ' + JSON.stringify(ende));
+    await mark('Geschafft – Morvak ist erlöst, Lindenfeld feiert');
   }]
 ];
 
@@ -571,10 +618,13 @@ const RECORDER = String.raw`
   };
   await send('Runtime.enable'); await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 816, height: 624, deviceScaleFactor: 1, mobile: false });
+  // Schnelltest ganz ohne Ton, schon ab dem Seitenstart (nicht erst nach dem Titelbild): MVs Master-Gain entsteht mit 0
+  // (Haken an createGain, solange WebAudio noch keinen Master-Knoten hat), dazu AudioManager.masterVolume = 0, sobald es ihn gibt
+  if (TEST) await send('Page.addScriptToEvaluateOnNewDocument', { source: '(function() { var C = window.AudioContext || window.webkitAudioContext; if (C) { var cg = C.prototype.createGain; C.prototype.createGain = function() { if (window.WebAudio && !WebAudio._masterGainNode) WebAudio._masterVolume = 0; return cg.apply(this, arguments); }; } (function stumm() { if (window.AudioManager && window.WebAudio && window.Graphics) { AudioManager.masterVolume = 0; if (WebAudio._masterGainNode) return; } if (!window.__stummFertig) setTimeout(stumm, 5); })(); })();' });
   await send('Page.navigate', { url: 'file:///' + path.resolve(html).split(path.sep).join('/') });
   for (let i = 0; i < 120; i++) { await sleep(1000); if (await ev('window.SceneManager && SceneManager._scene && SceneManager._scene.constructor.name') === 'Scene_Title') break; }
   log('Titel geladen');
-  if (TEST) await ev('AudioManager.masterVolume = 0; true'); // Schnelltest ganz ohne Ton
+  if (TEST) await ev('AudioManager.masterVolume = 0; window.__stummFertig = true; true'); // Schnelltest ganz ohne Ton
   await ev(fs.readFileSync(path.join(__dirname, 'wt_auto.js'), 'utf8'));
   if (TEST) await ev(`SceneManager._deltaTime = 1 / (60 * ${TURBO}); true`);
 
@@ -586,7 +636,7 @@ const RECORDER = String.raw`
     log('Aufnahme:', await ev(RECORDER));
     pullTimer = setInterval(() => pull().catch(() => {}), 4000);
     module.exports.pull = pull;
-    await mark('Open-World-RPG – kompletter Walkthrough');
+    await mark(JSON.parse(fs.readFileSync(path.join(__dirname, '../spielname.json'), 'utf8')).titel + ' – kompletter Walkthrough');
     await sleep(5000);
   }
   const startT = Date.now();
@@ -600,7 +650,9 @@ const RECORDER = String.raw`
       for (let i = 0; i < 50 && !(await ev('!!(SceneManager._scene._commandWindow && SceneManager._scene._commandWindow.active && SceneManager._scene._commandWindow.isOpen())')); i++) await sleep(200);
       await ev('SceneManager._scene._commandWindow.selectSymbol("newGame"); SceneManager._scene._commandWindow.processOk(); true');
       await sleep(2500);
-      await waitIdle(120000);
+      await mark('Ein Traum vom Schattenturm, dann wacht Jorin im Elternhaus auf');
+      await waitIdle(600000);   // v0.2: Vorspann und Traum (Karte 310), Aufwachen im Elternhaus
+      if ((await st()).wx === null) { await exitRoom(); await waitIdle(300000); }   // hinaus nach Lindenfeld; dort laeuft der Dorfmorgen
     }
     for (let c = FROM; c < CHAPTERS.length && c < ONLY; c++) {
       const [name, fn] = CHAPTERS[c];
@@ -609,7 +661,8 @@ const RECORDER = String.raw`
       await fn();
       await waitIdle();
       const s = await st();
-      log(`    fertig in ${Math.round((Date.now() - t0) / 1000)} s | ${await party()} | Kämpfe ${s.battles}`);
+      const flucht = JSON.parse(await ev('JSON.stringify(__auto.fluchtLog.splice(0))'));   // Fluchtversuche in diesem Kapitel (wt_auto.js)
+      log(`    fertig in ${Math.round((Date.now() - t0) / 1000)} s | ${await party()} | Kämpfe ${s.battles}${flucht.length ? ` | Flucht: ${flucht.join('; ')}` : ''}`);
       log('    Inventar:', await ev('$gameParty.allItems().map(function(i){ return i.name + (i.itypeId === 2 ? "*" : "") + "x" + $gameParty.numItems(i); }).join(", ")'));
       log('    Schalter an:', await ev('$dataSystem.switches.map(function(n, i){ return i && $gameSwitches.value(i) ? n : ""; }).filter(Boolean).join(", ")'), '| Geheimnisse', await ev('$gameVariables.value(2)'));
       if (TEST) {

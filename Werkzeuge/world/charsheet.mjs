@@ -1,6 +1,6 @@
 // Kontaktbogen: alle Figuren (Vorderansicht) der RTP-Charakterdateien. node charsheet.mjs <out>
 import fs from 'fs'; import { png } from './mcp.mjs';
-const P = 'C:/Claude/RPG Maker/RPG Maker MV/Open-World-RPG/Projekt/img/characters/';
+const P = new URL('../../Projekt/img/characters/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' ');
 const files = ['Actor1', 'Actor2', 'Actor3', 'People1', 'People2', 'People3', 'People4', 'Evil', 'Monster'];
 const S = 2, cw = 48, ch = 48, W = 8 * cw * S, H = files.length * ch * S;
 const o = { width: W, height: H, data: new Uint8Array(W * H * 4).fill(60) };

@@ -24,20 +24,47 @@ function indentList(list, ind = 0) {
   }
   return out;
 }
+export { indentList as einruecken };   // fuer Allgemeine Ereignisse und Truppen-Seiten
 export const ev = (x, y, name, pages, note = '') => ({ name, note, x, y, pages: Array.isArray(pages) ? pages : [pages] });
 
 // ---------- Befehle ----------
-// Text: face {name,index} optional; lines: Array von Zeilen, wird in Boxen zu 4 Zeilen geteilt
-export function text(lines, face = null, pos = 2) {
+// Sichtbare Breite in 14-px-Zellen (Spielschrift M+ 1m): \V[n] zaehlt 2, andere Steuerzeichen 0, „…“ und „→“ zaehlen 2
+export function zellen(s) {
+  const t = String(s).replace(/\\V\[\d+\]/gi, '00').replace(/\\[A-Za-z]+\[\d*\]/g, '').replace(/\\[.|!><^{}$G]/g, '');
+  let n = 0;
+  for (const ch of t) n += ch === '…' || ch === '→' ? 2 : 1;
+  return n;
+}
+// Zeile an Leerzeichen umbrechen (nie in einem Steuerzeichen), hoechstens grenze Zellen je Zeile
+function umbrechen(zeile, grenze) {
+  if (zellen(zeile) <= grenze) return [zeile];
+  const out = []; let akt = '';
+  for (const wort of zeile.split(' ')) {
+    const neu = akt ? akt + ' ' + wort : wort;
+    if (akt && zellen(neu) > grenze) { out.push(akt); akt = wort; } else akt = neu;
+  }
+  if (akt) out.push(akt);
+  return out;
+}
+const NAMENSZEILE = /^\\C\[\d+\][^\\]*:\\C\[0\]$/;
+// Text: face {name,index} optional; lines: Array von Zeilen, wird in Boxen zu 4 Zeilen geteilt; bg 1 = abgedunkelt
+// Zu lange Zeilen (mehr als 55 Zellen, mit Gesicht 43) werden umgebrochen; eine Namenszeile steht dann in jeder Box (3 Textzeilen je Box).
+export function text(lines, face = null, pos = 2, bg = 0) {
   if (typeof lines === 'string') lines = lines.split('\n');
+  const grenze = face ? 43 : 55, boxen = [];
+  if (!lines.some(l => zellen(l) > grenze)) for (let i = 0; i < lines.length; i += 4) boxen.push(lines.slice(i, i + 4));
+  else {
+    const name = NAMENSZEILE.test(lines[0]) ? lines[0] : null, n = name ? 3 : 4;
+    const rest = (name ? lines.slice(1) : lines).flatMap(l => umbrechen(l, grenze));
+    for (let i = 0; i < rest.length; i += n) boxen.push(name ? [name, ...rest.slice(i, i + n)] : rest.slice(i, i + n));
+  }
   const out = [];
-  for (let i = 0; i < lines.length; i += 4) {
-    out.push({ code: 101, params: [face ? face.name : '', face ? face.index : 0, 0, pos] });
-    for (const l of lines.slice(i, i + 4)) out.push({ code: 401, params: [l] });
+  for (const b of boxen) {
+    out.push({ code: 101, params: [face ? face.name : '', face ? face.index : 0, bg, pos] });
+    for (const l of b) out.push({ code: 401, params: [l] });
   }
   return out;
 }
-export const say = (who, lines, face) => text([`\\C[6]${who}\\C[0]`, ...(typeof lines === 'string' ? lines.split('\n') : lines)].slice(0, 1).concat(typeof lines === 'string' ? lines.split('\n') : lines), face);
 export const choice = (options, branches, cancel = -2) => [
   { code: 102, params: [options, cancel, 0, 2, 0] },
   ...options.map((o, i) => ({ code: 402, params: [i, o], sub: branches[i] || [] })),

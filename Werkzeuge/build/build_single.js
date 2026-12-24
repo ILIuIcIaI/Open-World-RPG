@@ -1,18 +1,23 @@
-// Packt das Spiel in EINE HTML-Datei (Browser und Handy, ohne Server). Kartendaten gepackt (gzip), grosse Bilder als JPEG.
-// Aufruf: node build_single.js <out.html> [Titel]
+// Packt das Spiel in EINE HTML-Datei (Browser und Handy, ohne Server). Kartendaten gepackt (gzip), Bilder als WebP oder PNG.
+// Klaenge werden unveraendert eingebettet (Original-.m4a aus Projekt/audio, keine Neukodierung, Loop-Tags bleiben).
+// KLANG=kompakt: BGM, BGS und ME aus dlc/BaseResource_Compressed, falls vorhanden (kleinere Handy-Fassung).
+//   Vom Nutzer am 13.12.2026 freigegeben: Jeder Release bekommt beide Fassungen (kompakt und Originalklang).
+// Aufruf: node build_single.js <out.html> [Titel]      (fehlt ein Klang oder data/WeltKlang.json, bricht der Build mit FEHLEN ab)
 // Vorlage: "Das Haus am Moor"/Werkzeuge/house/build_single.js (Ladekreis- und $-Dateinamen-Korrekturen uebernommen)
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const zlib = require('zlib');
+const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { collect, SRC } = require('./assets');
-const OUT = process.argv[2];
-const TITLE = process.argv[3] || 'Open-World-RPG';
+const NAME = JSON.parse(fs.readFileSync(path.join(__dirname, '../spielname.json'), 'utf8')); const OUT = process.argv[2] || path.join(__dirname, '../../Builds', `${NAME.dateiname}-${NAME.version}.html`);   // Spielname und Standard-Ausgabename: Werkzeuge/spielname.json
+const TITLE = process.argv[3] || NAME.titel;
 if (!OUT) throw new Error('Zieldatei fehlt');
 const rd = (rel, enc) => fs.readFileSync(path.join(SRC, rel), enc);
 const safeScript = code => code.replace(/<\/script/gi, '<\\/script');
 const A = collect();
+if (A.fehlen.length) { console.log('FEHLEN:', A.fehlen.join(', ')); process.exit(1); }
 
 // ---------- Daten (Karten gepackt) ----------
 const data = {}, packed = {};
@@ -21,7 +26,9 @@ for (const f of A.data) {
   if (/^Map\d{3}\.json$/.test(f) && txt.length > 20000) packed[f] = zlib.gzipSync(Buffer.from(txt), { level: 9 }).toString('base64');
   else data[f] = txt;
 }
-// ---------- Bilder (WebP: Kacheln/Figuren verlustfrei, grosse Bilder leicht komprimiert) ----------
+// ---------- Bilder (WebP: Kacheln, Figuren, Gegner und Bilder verlustfrei, grosse Hintergruende leicht komprimiert) ----------
+// Verlustfrei auch pictures (Markierung der Weltkarte: verlustbehaftet war ihr Rand dunkler) und enemies (Gegner mit Transparenz,
+// verlustbehaftet nur 27-33 dB). Ist das WebP nicht kleiner als das PNG, bleibt das PNG unveraendert (Restliste, 15.12.2026).
 const CACHE = path.join(__dirname, '.cache'); fs.mkdirSync(CACHE, { recursive: true });
 function convert(rel, ext, args) {
   const file = path.join(SRC, rel), st = fs.statSync(file);
@@ -29,28 +36,53 @@ function convert(rel, ext, args) {
   if (!fs.existsSync(out)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, ...args, out]);
   return fs.readFileSync(out);
 }
-const img = {};
-const LOSSY = /img\/(battlebacks1|battlebacks2|animations|titles1|titles2|enemies|parallaxes|pictures)\//, LOSSLESS = /img\/(tilesets|characters|faces)\//;
+const img = {}, bildArt = { verlustbehaftet: 0, verlustfrei: 0, png: 0 };
+// Bilder der Tiefe (data/WeltTiefe.json, Parallax Resource Pack) bleiben unveraendert: byte-gleiches PNG, keine Umwandlung
+const UNVERAENDERT = new Set(fs.existsSync(path.join(SRC, 'data/WeltTiefe.json')) ? Object.keys(JSON.parse(rd('data/WeltTiefe.json', 'utf8')).bilder || {}).map(n => 'img/parallaxes/' + n + '.png') : []);
+// Parallaxen: verlustbehaftet nur die beiden grossen Abgrund-Hintergruende DarkSpace1/2, alle anderen (der Sternenhimmel StarlitSky
+// im Traum) verlustfrei. Bis Nachbesserung 1 (23.12.2026) galt verlustbehaftet fuer alle Parallaxen, StarlitSky kam entgegen der Doku mit q80.
+const LOSSY = /img\/(battlebacks1|battlebacks2|animations|titles1|titles2)\/|img\/parallaxes\/DarkSpace[12]\.png$/;
+const LOSSLESS = /img\/(tilesets|characters|faces|enemies|sv_enemies|sv_actors|pictures|parallaxes)\//;   // sv_*: Seitenansicht (v0.2 Punkt 6), wie enemies verlustfrei
 for (const rel of A.img) {
-  let uri;
+  const png = fs.readFileSync(path.join(SRC, rel));
+  let uri, art = 'png';
   try {
-    if (LOSSY.test(rel)) uri = 'data:image/webp;base64,' + convert(rel, '.webp', ['-c:v', 'libwebp', '-quality', '80']).toString('base64');
-    else if (LOSSLESS.test(rel)) uri = 'data:image/webp;base64,' + convert(rel, '.webp', ['-c:v', 'libwebp', '-lossless', '1', '-compression_level', '6']).toString('base64');
-  } catch (e) { console.log('Umwandlung fehlgeschlagen, PNG bleibt:', rel); }
-  if (!uri) uri = 'data:image/png;base64,' + fs.readFileSync(path.join(SRC, rel)).toString('base64');
+    let webp = null;
+    if (UNVERAENDERT.has(rel)) { /* PNG bleibt */ }
+    else if (LOSSY.test(rel)) { webp = convert(rel, '.webp', ['-c:v', 'libwebp', '-quality', '80']); art = 'verlustbehaftet'; }
+    else if (LOSSLESS.test(rel)) { webp = convert(rel, '.webp', ['-c:v', 'libwebp', '-lossless', '1', '-compression_level', '6']); art = 'verlustfrei'; }
+    if (webp && webp.length < png.length) uri = 'data:image/webp;base64,' + webp.toString('base64'); else art = 'png';
+  } catch (e) { console.log('Umwandlung fehlgeschlagen, PNG bleibt:', rel); art = 'png'; }
+  if (!uri) uri = 'data:image/png;base64,' + png.toString('base64');
+  bildArt[art]++;
   img[rel.replace(/[^\/]+(?=\.png$)/, n => encodeURIComponent(n))] = uri;
 }
-// ---------- Klaenge (nur .m4a; Musik mit 64 kbit/s) ----------
-const audio = {}, missing = [];
+// ---------- Klaenge: unveraendert eingebettet (nur .m4a) ----------
+const KOMPAKT = process.env.KLANG === 'kompakt';
+const COMPRESSED = 'E:/SteamLibrary/steamapps/common/RPG Maker MV/dlc/BaseResource_Compressed/audio';
+const audio = {}, missing = [], herkunft = [];
 for (const [folder, names] of Object.entries(A.audio)) for (const n of names) {
   const rel = 'audio/' + folder + '/' + n + '.m4a';
-  if (!fs.existsSync(path.join(SRC, rel))) { missing.push(rel); continue; }
-  const buf = folder === 'bgm' || folder === 'bgs' || folder === 'me' ? convert(rel, '.m4a', ['-map_metadata', '0', '-c:a', 'aac', '-b:a', '64k']) : fs.readFileSync(path.join(SRC, rel));
+  let datei = path.join(SRC, rel);
+  if (KOMPAKT && folder !== 'se') {
+    const k = path.join(COMPRESSED, folder, n + '.m4a');
+    if (fs.existsSync(k)) datei = k; else console.log('Hinweis: keine komprimierte Fassung, Original bleibt:', rel);
+  }
+  if (!fs.existsSync(datei)) { missing.push(rel); continue; }
+  const buf = fs.readFileSync(datei);
   audio['audio/' + folder + '/' + encodeURIComponent(n) + '.m4a'] = buf.toString('base64');
+  herkunft.push({ rel, datei, sha: crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16), groesse: buf.length });
 }
+if (missing.length) { console.log('FEHLEN:', missing.join(', ')); process.exit(1); }
+console.log('Klang-Herkunft (unveraendert eingebettet' + (KOMPAKT ? ', KLANG=kompakt' : '') + '):');
+for (const h of herkunft) console.log(`  ${h.rel.padEnd(44)} ${h.sha}  ${(h.groesse / 1048576).toFixed(2).padStart(6)} MiB  ${h.datei}`);
 // ---------- Seite ----------
 const font = rd('fonts/mplus-1m-regular.ttf').toString('base64');
-const fflate = fs.readFileSync('C:/Claude/Referat/.erstellung/node_modules/fflate/umd/index.js', 'utf8');
+// fflate (entpackt die Karten im Browser): liegt im Repo unter vendor/ (MIT, siehe vendor/fflate-LICENSE.txt),
+// byte-gleich mit der Fassung in der v0.1-HTML. Ein anderer Pfad geht per Umgebungsvariable FFLATE.
+const FFLATE = process.env.FFLATE || path.join(__dirname, 'vendor', 'fflate.umd.js');
+if (!fs.existsSync(FFLATE)) { console.log('FEHLEN: fflate nicht gefunden: ' + FFLATE + ' (Pfad mit FFLATE=... angeben)'); process.exit(1); }
+const fflate = fs.readFileSync(FFLATE, 'utf8');
 const engine = ['js/libs/pixi.js', 'js/libs/pixi-tilemap.js', 'js/libs/pixi-picture.js', 'js/libs/fpsmeter.js', 'js/libs/lz-string.js',
   'js/libs/iphone-inline-video.browser.js', 'js/rpg_core.js', 'js/rpg_managers.js', 'js/rpg_objects.js', 'js/rpg_scenes.js', 'js/rpg_sprites.js', 'js/rpg_windows.js'];
 const patch = `
@@ -126,6 +158,7 @@ parts.push(`<script>\n${patch}\n</script>\n`);
 parts.push(`<script>\nvar $plugins = ${safeScript(JSON.stringify(A.plugins))};\nPluginManager.setup($plugins);\n</script>\n`);
 for (const p of A.plugins) parts.push(`<script>\n${safeScript(rd(`js/plugins/${p.name}.js`, 'utf8'))}\n</script>\n`);
 parts.push(`<script>\n${afterPlugins}\n</script>\n`);
+parts.push(`<script>\n${safeScript(fs.readFileSync(path.join(__dirname, 'WeltSkalierung.js'), 'utf8'))}\n</script>\n`);   // Bild füllt jedes Fenster, Touch-Tasten (nur Browser/Handy)
 parts.push(`<script>\nwindow.onload = function() { SceneManager.run(Scene_Boot); };\n</script>\n</body>\n</html>\n`);
 fs.writeFileSync(OUT, parts.join(''));
 
@@ -133,5 +166,6 @@ const mb = n => (n / 1048576).toFixed(1) + ' MB';
 const sz = o => Object.values(o).reduce((a, v) => a + v.length, 0);
 console.log('Datei:', OUT, mb(fs.statSync(OUT).size));
 console.log(`Daten ${Object.keys(data).length} (${mb(sz(data))}), Karten gepackt ${Object.keys(packed).length} (${mb(sz(packed))}), Bilder ${Object.keys(img).length} (${mb(sz(img))}), Klänge ${Object.keys(audio).length} (${mb(sz(audio))})`);
+console.log(`Bilder: ${bildArt.verlustbehaftet} WebP verlustbehaftet, ${bildArt.verlustfrei} WebP verlustfrei, ${bildArt.png} PNG unverändert.`);
 console.log('Plugins:', A.plugins.map(p => p.name).join(', '));
-if (missing.length) console.log('FEHLEN:', missing.join(', '));
+console.log('Klänge: ' + herkunft.length + ' Dateien unverändert eingebettet' + (KOMPAKT ? ' (KLANG=kompakt)' : ' (Originale aus Projekt/audio)') + '.');
