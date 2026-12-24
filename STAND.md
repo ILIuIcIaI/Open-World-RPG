@@ -8,6 +8,7 @@ Stand: 24.12.2026. Veröffentlicht sind v0.1 (24.11.2026) und v0.2 „Siegelbund
 - **Tests immer lautlos** (Headless-Chrome mit `--mute-audio`, Spiellautstärke 0, Game.exe-Test mit `chromium-args: --mute-audio`).
 - **Releases als Freeze (13.12.2026):** Jeder Release-Stand bekommt feste Build-Dateien: die Handy/Browser-HTML in zwei Fassungen (kompakt mit den offiziell komprimierten Klängen aus `dlc/BaseResource_Compressed` und mit Originalklang) und die Windows-Version als ZIP. Ältere Releases bleiben unverändert.
 - **Spielname (22.12.2026):** „Siegelbund“, Untertitel „Sechs Völker gegen die Nacht“: Titel, Titelbild, Fenstertitel und Dateinamen der Releases. Ordner und Repository werden nicht umbenannt. Der Name steht nur in `Werkzeuge/spielname.json`.
+- **Repository öffentlich (24.12.2026):** Das Repository ist seit dem Release v0.2 öffentlich und bleibt es, bis der Nutzer etwas anderes sagt. Alles, was gepusht wird, ist sofort für alle sichtbar.
 - **DLC für die Tiefe (22.12.2026):** Bilder aus `dlc/parallax_Resource_Pack` dürfen unverändert benutzt werden.
 
 ## Inhalt
@@ -310,6 +311,24 @@ Am Ende Walkthrough-Video und interaktive Karte neu erzeugen.
 - **Gleichzeitige Builds:** `build_single.js` schreibt umgewandelte Bilder erst unter eigenem Namen und benennt sie dann um. Liefen beide HTML-Builds zugleich, konnte einer das noch leere Bild des anderen einbetten (gefunden beim letzten Bau: „Markierung“ der Weltkarte mit 0 Bytes in der Handy-HTML). Geprüft: drei Builds zugleich mit leerem Zwischenspeicher ergeben byte-gleiche Dateien.
 - **Walkthrough-Video:** `walkthrough.cjs` mit Aufnahme in Echtzeit am 24.12.2026: 18 Kapitel in 98 Minuten, 116 Kämpfe, keine Flucht, keine Spielfehler, Morvak nach 14 Runden besiegt. Aufgenommen mit dem Stand direkt vor den letzten zwei Textänderungen. Nachbearbeitet: Ton 5 dB leiser (die Aufnahme übersteuerte), 97 Kapitelmarken eingebaut. Die Einblendung „Brakka, die Raufbold“ steht noch im Video, im Werkzeug ist sie berichtigt.
 - Endprüfung im echten Projekt: `gen_world.mjs` (Versions-ID 30698903, Innenräume FEHLER 0), `check.mjs` ohne Probleme, `reach_game.cjs --welt` 0 Probleme (zu Fuß nicht erreichbar nur Gezeitengrotte und Schild), `klang_dateien.cjs --pruefen` 582 Dateien byte-gleich, `bild_dateien.cjs --pruefen` 5 Bilder byte-gleich, `t_innen.cjs --nur 31,54,64,82,101` 33 ok und `--nur 32,43` 7 ok, `t_nummern.cjs` 23 von 23, `t_seite.cjs` (T1, T2, T3, T6 mit den Gruppen 1, 52, 67) 20 von 20. Inhaltsvergleich `Projekt/data` gegen den Stand der großen Prüfung: nur drei Brüstungstexte, zwei Wandkarten, die Rechtezeilen im Abspann und die Versions-ID.
+
+## README mit Bildern (24.12.2026)
+- Die README zeigt Bilder und kurze Filme aus dem echten Spiel und aus der interaktiven Karte (Release v0.2), aufgenommen stumm im Headless-Chrome. Nichts ist nachgemalt. Alle Dateien liegen in `Bilder/` (WebP, die Filme als bewegtes WebP, die Welt von oben als JPG), zusammen rund 15 MB.
+- Bilder und Texte verraten nichts vom Ende. Vor der Karte und dem Video steht eine Warnung.
+
+## Beim Fotografieren gefunden (24.12.2026, für v0.2.1)
+Alles Schönheitsfehler, nichts davon hält das Spiel auf. v0.2 bleibt als Freeze unverändert.
+- **Falsche Baumkronen (rund 1500 Stellen):** `worldgen.mjs` wählt bei schmalen Schneebäumen `pick([157, 158])` und bei kahlen Bäumen `pick([168, 169])`. Nur 157 (über 165) und 168 (über 176) sind ganze Bäume. 158 und 169 sind Füllstücke, darunter steht dann ein Busch. Betroffen sind Schneeland, Nadelwald, Sumpf und Schattenland.
+- **Halbe Bäume (rund 190 bis 300 Stellen):** Lichtungen von Lagern, Ruinen, Wegen und Orten schneiden Bäume durch. Beispiele (Welt-Felder): 540,700, 360,820, 560,460, 140,640, 362,558, 477,635.
+- **Blätterdach mit harten Kanten:** Der dichte Wald endet an vielen Stellen rechteckig, zum Beispiel bei 236,503 und 513,88.
+- **Zwei Wächter stehen in der Felswand:** Versunkener Tempel (Karte 304, Feld 55,3) und Gezeitengrotte (Karte 306, Feld 44,3). Das Feld darunter ist frei, der Kampf startet richtig.
+- **Handy-Taste „Menü / Zurück“:** `WeltSkalierung.js` beschriftet sie nur, wenn `Graphics.frameCount` durch 8 teilbar ist. Auf Bildschirmen mit mehr als 60 Hz springt der Zähler, die Beschriftung kommt dann manchmal zu spät.
+- **Interaktive Karte:** In Lindenfeld stehen die Figuren des Festes in der Liste und als Sprechblasen auf dem Platz (verrät das Ende). Die Kurztexte der Gefährten zeigen den Satz nach dem Sieg über den Wächter. Die technischen Ereignisse „Feldrettung“ sind sichtbar. Das Glück mancher Gegner hat krumme Werte. Auf dem Handy überdecken sich in der Weltansicht einige Ortsnamen.
+- **Lagerfeuer der Reisenden:** Man hört ein Feuer, zu sehen ist nur der leere Steinkreis.
+- **Animationen:** „Eisatem“ des Frostdrachen zeigt Feuer (Animation 32), Selvas „Waldzorn“ zeigt Felsspitzen (Animation 89).
+- **Figuren:** Wirtin Sigrun und Jägerin Runa in Frostwacht und Steinrätin Varga in Felsenhall haben alle dieselbe Figur, eine Königin mit Krone. Moorhydra und Tiefenkraken sind im Kampf sehr klein.
+- **Schatzmimik:** Der Gegner ist in der Datenbank fertig, kommt aber in keinem Kampf vor. 42 der 43 Gegnerarten trifft man im Spiel.
+- **Einzelne Felder:** Vor einem Zelt in der Oase Sahir steht ein Heusack mit einem viereckigen Stück Sand. Grasfelder liegen mitten im Sand bei 520,73 und 460,413. In der Traumkarte (310) ist statt eines Tors nur eine schwarze Lücke zu sehen.
 
 ## Offen / Ideen
 - Kampfsystem: Eine eigene Session entwirft ein Action-Kampfsystem (`Entwürfe/Kampfsystem/`). Bisher Standard-Rundenkampf.

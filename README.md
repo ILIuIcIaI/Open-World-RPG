@@ -1,97 +1,330 @@
-# Siegelbund
+<p align="center">
+  <img src="Bilder/Titel.webp" width="100%" alt="Titelbild von Siegelbund: grüne Hügel unter weitem Himmel, am Horizont ragt der Schattenturm auf">
+</p>
 
-*Sechs Völker gegen die Nacht.* Ein klassisches Rollenspiel mit **einer großen, zusammenhängenden Welt**, gebaut mit **RPG Maker MV** (Version 1.6.3). Das Spiel ist auf Deutsch. Bis Version 0.1 hieß es „Open-World-RPG“; Ordner und Repository heißen weiter so.
+<h1 align="center">Siegelbund</h1>
 
-Im Norden wird das Gras grau. Jorin träumt vom Schattenturm, am Morgen schickt ihn die Älteste Berta los. Er findet Gefährten, sammelt die sechs Siegel der Völker und stellt sich im Schattenturm dem Schattenweber Morvak.
+<p align="center">
+  <b>Sechs Völker gegen die Nacht</b><br>
+  Ein klassisches Rollenspiel in einer großen Welt ohne Ladezonen.<br>
+  Auf Deutsch, für Windows, Browser und Handy.<br>
+  Kostenlos, ohne Installation und ohne Internet spielbar.
+</p>
 
-![Titelbild von Siegelbund](Bilder/Titel.jpg)
+<p align="center">
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Windows-v0.2.zip"><kbd>&nbsp;<br>&nbsp;🖥️ <b>Windows</b>&nbsp;<br>&nbsp;</kbd></a>
+  &nbsp;
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-v0.2-Handy-kompakt.html"><kbd>&nbsp;<br>&nbsp;📱 <b>Handy und Browser</b>&nbsp;<br>&nbsp;</kbd></a>
+  &nbsp;
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Karte-v0.2.html"><kbd>&nbsp;<br>&nbsp;🗺️ <b>Interaktive Karte</b>&nbsp;<br>&nbsp;</kbd></a>
+  &nbsp;
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4"><kbd>&nbsp;<br>&nbsp;🎬 <b>Video</b>&nbsp;<br>&nbsp;</kbd></a>
+  <br>
+  <sub>Ein Klick lädt die Datei herunter. Karte und Video verraten die Geschichte. Das Video ist 1,24 GB groß.</sub>
+</p>
 
-## Spielen
+<p align="center">
+  <a href="#herunterladen">Herunterladen</a> ·
+  <a href="#die-geschichte">Geschichte</a> ·
+  <a href="#die-welt">Welt</a> ·
+  <a href="#die-gefährten">Gefährten</a> ·
+  <a href="#kämpfe">Kämpfe</a> ·
+  <a href="#acht-dungeons">Dungeons</a> ·
+  <a href="#die-interaktive-karte">Karte</a> ·
+  <a href="#steuerung">Steuerung</a> ·
+  <a href="#für-bastler">Für Bastler</a>
+</p>
 
-Die fertigen Dateien liegen beim [**Release v0.2**](../../releases/tag/v0.2):
+<p align="center">
+  <img src="Bilder/film/Trailer.webp" width="640" alt="Kurzer Film mit Szenen aus dem Spiel: Lindenfeld, das Schiff, die Oase, Frostwacht, die Eisgrotte und der Kampf gegen den Frostdrachen">
+</p>
 
-| Wofür | Datei | Größe |
+## Herunterladen
+
+Alles liegt fertig beim [**Release v0.2**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/tag/v0.2). Ein Klick auf den Namen lädt die Datei direkt herunter.
+
+| Datei | Größe | So geht es los |
+|---|--:|---|
+| 🖥️&nbsp;[**Windows**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Windows-v0.2.zip) | 265&nbsp;MB | ZIP entpacken und `Game.exe` doppelt anklicken. |
+| 📱&nbsp;[**Handy und Browser**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-v0.2-Handy-kompakt.html) | 63&nbsp;MB | Eine einzige Datei: herunterladen, im Browser öffnen, spielen. Das iPhone braucht dafür eine Zusatz-App, siehe „Hinweise zum Start“. |
+| 🎧&nbsp;[**Browser mit Originalklang**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-v0.2-Originalklang.html) | 154&nbsp;MB | Wie oben, aber mit der Musik in voller Qualität. Am besten am PC. |
+| 🗺️&nbsp;[**Interaktive Karte**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Karte-v0.2.html) | 52&nbsp;MB | Im Browser öffnen und durch die ganze Welt stöbern. Verrät alle Geheimnisse. |
+| 🎬&nbsp;[**Walkthrough-Video**](https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4) | 1,24&nbsp;GB | Das ganze Spiel von Anfang bis Ende: 98 Minuten mit Ton und 97 Kapiteln. Verrät die ganze Geschichte. |
+
+<details>
+<summary><b>Hinweise zum Start</b> (Windows-Warnung, iPhone, alte Spielstände)</summary>
+
+- **Windows warnt beim ersten Start:** Die `Game.exe` ist nicht signiert. „Weitere Informationen“ → „Trotzdem ausführen“ wählen.
+- **iPhone:** Die Dateien-App startet keine Spiele aus HTML-Dateien. Dafür eine App mit eingebautem Browser nehmen, zum Beispiel „Documents“ von Readdle.
+- **Spielstände:** Die HTML-Fassungen speichern im Browser. Spielstände aus v0.1 laden weiter, wenn du v0.2 auf demselben Gerät im selben Browser öffnest. Unter Windows dafür den Ordner `www\save` aus dem alten Spielordner in den neuen kopieren.
+- **Echte Handys:** Getestet ist die Handy-Bedienung bisher nur mit nachgebildeten Geräten im Chrome-Browser.
+- **Ältere Fassung:** [v0.1](https://github.com/ILIuIcIaI/Open-World-RPG/releases/tag/v0.1) hieß noch „Open-World-RPG“ und bleibt unverändert stehen.
+
+</details>
+
+## Die Geschichte
+
+> Vor tausend Jahren kroch die Nacht aus einem Turm im Nordosten. Sie fraß Felder, Wälder und Lieder.
+>
+> Da schlossen sechs Völker einen Bund: Wald und Berg, Sand und Moor, Frost und Meer. Mit sechs Siegeln verschlossen sie das Tor, und der Turm schlief tausend Jahre lang.
+>
+> Doch in diesem Frühjahr wird im Norden das Gras grau. Jede Nacht ein Stück mehr.
+
+Der Bauernsohn Jorin träumt vom Schattenturm. Am Morgen schickt ihn die Älteste Berta los: Jedes der sechs Völker hütet ein Siegel, doch der Schatten hat die Hüter vergiftet. Jorin soll die Siegel zurückholen. Unterwegs findet er vier Gefährten. In welcher Reihenfolge du die Völker besuchst, entscheidest du selbst.
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/szenen/Traum.webp" alt="Zwischenszene mit Kinobalken: Jorin steht im Traum vor einer Gestalt in dunkler Rüstung"><br><b>Ein Traum vom Schattenturm</b></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/szenen/Schatten.webp" alt="Zwischenszene: Ein dunkler Schatten kommt die Treppe zum Haus der Ältesten Berta herauf, Jorin erschrickt"><br><b>Ein Schatten mitten in Lindenfeld</b></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/szenen/Mira.webp" alt="Gespräch mit der Heilerin Mira am Hafen, mit Gesichtsbild im Textfenster"><br><b>Mira am Steg von Möwenkap</b></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/szenen/Fenn.webp" alt="Gespräch mit dem Schurken Fenn in der Oase Sahir"><br><b>Fenn plant einen nächtlichen Ausflug</b></td>
+</tr>
+</table>
+
+## Die Welt
+
+**Eine einzige große Karte, 1000 × 1000 Felder, ohne Ladezonen.** Du läufst vom Schneeland bis an den Strand, und nirgends geht ein Ladebildschirm auf. Wiesen, Wälder, Steppe, Wüste, Sumpf und Gebirge gehen ineinander über. Dazu kommen Flüsse mit Brücken, Seen, drei Inseln und das Schattenland.
+
+<p align="center">
+  <img src="Bilder/film/Lauf.webp" width="640" alt="Kurzer Film: Die Gruppe rennt ohne Ladezone von einer Landschaft in die nächste">
+  <br><sub>Einfach weiterlaufen: Das Spiel lädt das nächste Stück Welt im Hintergrund, ohne dass du es merkst.</sub>
+</p>
+
+<p align="center">
+  <img src="Bilder/Welt.jpg" width="640" alt="Die ganze Welt von oben: Schneeland im Norden, Wüste im Osten, Wälder und Wiesen im Süden, ringsum Meer">
+  <br><sub>Die ganze Welt von oben, gezeichnet mit den echten Grafiken des Spiels.</sub>
+</p>
+
+| 8 | 79 | 8 | 94 |
+|:-:|:-:|:-:|:-:|
+| Orte mit eigenem Stil | Häuser zum Betreten | Dungeons mit Wächtern | Truhen draußen in der Welt |
+
+### Acht Orte
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Lindenfeld.webp" alt="Das Dorf Lindenfeld"><br><b>Lindenfeld</b><br><sub>Jorins Heimatdorf in der Grünmark. Hier beginnt die Reise.</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Moewenkap.webp" alt="Blau gedeckte Häuser, Marktstand und Boote am Hafen von Möwenkap"><br><b>Möwenkap</b><br><sub>Hafen des Gezeitenvolks. Hier liegt die „Seeschwalbe“.</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Sylvenheim.webp" alt="Das Walddorf Sylvenheim"><br><b>Sylvenheim</b><br><sub>Das Dorf des Waldvolks, mitten zwischen den Bäumen.</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Felsenhall.webp" alt="Die Bergstadt Felsenhall"><br><b>Felsenhall</b><br><sub>Stadt des Bergvolks mit Oberstadt, Treppen und großer Schmiede.</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Oase-Sahir.webp" alt="Die Oase Sahir in der Wüste"><br><b>Oase Sahir</b><br><sub>Zelte, Palmen und Basar des Sandvolks.</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Frostwacht.webp" alt="Der Dorfplatz von Frostwacht mit Schneemann, Hunden und verschneiten Dächern"><br><b>Frostwacht</b><br><sub>Das Nordvolk hält hier Wache im Schnee.</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Moorwinkel.webp" alt="Blockhäuser auf Stegen zwischen Seerosen und Schilf"><br><b>Moorwinkel</b><br><sub>Die Moorleute wohnen auf Stegen über dem Wasser.</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/orte/Kreuzweg.webp" alt="Der Händlerort Kreuzweg"><br><b>Kreuzweg</b><br><sub>Rasthof der Händler, wo sich alle Wege treffen.</sub></td>
+</tr>
+</table>
+
+### Unterwegs
+
+Wolkenschatten ziehen über das Land, im Wald schimmert Licht, über dem Sumpf hängt Nebel. Musik und Geräusche wechseln mit der Gegend. Abseits der Wege warten Truhen, Lager mit Reisenden und Ruinen. An den Straßen stehen zehn Gedenksteine, die von früher erzählen.
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="Bilder/natur/Schneegrenze.webp" alt="Eine Felskante trennt verschneiten Nadelwald und grünen Laubwald"><br><b>Wo der Schnee beginnt</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/natur/Wald.webp" alt="Die Gruppe biegt von einem Weg in einen dichten Wald ab"><br><b>Hinein in den Wald</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/natur/Bruecke.webp" alt="Die Gruppe überquert einen Fluss auf einer Holzbrücke"><br><b>Über den Fluss</b></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="Bilder/natur/Klippen.webp" alt="Die Gruppe steigt einen Bergpfad mit Treppen zwischen Felsstufen hinauf"><br><b>Bergpfad bei Felsenhall</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/natur/Wueste.webp" alt="Alte Säulen, Knochen und Palmen im Wüstensand"><br><b>Ruinen in der Wüste</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/natur/Strand.webp" alt="Ein Zelt mit Feuerstelle zwischen Palmen und Meer"><br><b>Lager am Strand</b></td>
+</tr>
+</table>
+
+### Jedes Haus bietet etwas
+
+Alle 79 Häuser sind von innen eingerichtet, jedes Volk hat seinen eigenen Stil. Hinter jeder Tür wartet etwas: ein Laden, eine Aufgabe, eine Truhe, ein Geschenk, ein Hinweis, Heilung oder ein Tausch. In den Gasthäusern reden die Gäste, das Feuer knistert, und in 25 Häusern döst eine Katze.
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zur-Linde.webp" alt="Gasthaus mit Kamin, Klavier und gedecktem Tisch"><br><b>Gasthaus „Zur Linde“</b><br><sub>Lindenfeld</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Karawanserei.webp" alt="Karawanserei mit Wasserbecken, roten Teppichen und bunten Vorhängen"><br><b>Karawanserei</b><br><sub>Oase Sahir</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zum-Baeren.webp" alt="Langhaus mit großer offener Feuerstelle"><br><b>Langhaus „Zum Bären“</b><br><sub>Frostwacht</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Zum-Amboss.webp" alt="Schänke aus Stein mit Festtafel, Äxten und Schilden"><br><b>Bergschänke „Zum Amboss“</b><br><sub>Felsenhall</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Rasthaus-Kreuzweg.webp" alt="Rasthaus mit roten Teppichen, Klavier und langer Theke"><br><b>Großes Rasthaus</b><br><sub>Kreuzweg</sub></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/haeuser/Moosbett.webp" alt="Rasthaus des Waldvolks aus Holz und Moosgrün"><br><b>Rasthaus „Moosbett“</b><br><sub>Sylvenheim</sub></td>
+</tr>
+</table>
+
+## Die Gefährten
+
+| | Klasse | |
 |---|---|---|
-| **Windows:** entpacken und `Game.exe` starten | `Siegelbund-Windows-v0.2.zip` | etwa 265 MB |
-| **Handy und Browser**, kleine Fassung mit den offiziell komprimierten Klängen aus dem RPG Maker | `Siegelbund-v0.2-Handy-kompakt.html` | etwa 63 MB |
-| **Handy und Browser** mit Originalklang | `Siegelbund-v0.2-Originalklang.html` | etwa 154 MB |
-| **Interaktive Karte:** zeigt alle Orte, Häuser, Figuren, Truhen und Gegner (siehe unten) | `Siegelbund-Karte-v0.2.html` | etwa 52 MB |
-| **Walkthrough-Video:** ein kompletter Durchlauf mit Ton und Kapiteln, 98 Minuten (1,24 GB). Verrät die ganze Geschichte | `Siegelbund-Walkthrough-v0.2.mp4` | |
+| **Jorin**, der Bauernsohn | Held | Junger Bauer aus Lindenfeld. Mutig, manchmal zu schnell. |
+| **Selva**, Hüterin des Waldes | Magierin | Vom Waldvolk aus Sylvenheim. Spricht mit Bäumen. |
+| **Brakka**, die Felsfaust | Raufbold | Vom Bergvolk aus Felsenhall. Lacht laut, schlägt härter. |
+| **Mira**, Stimme der Gezeiten | Heilerin | Vom Gezeitenvolk aus Möwenkap. Ruhig wie die See bei Ebbe. |
+| **Fenn**, der Sandfuchs | Schurke | Vom Sandvolk aus der Oase Sahir. Knackt jedes Schloss. |
 
-Jede HTML-Datei ist eine einzige Datei: herunterladen, im Browser öffnen, fertig. Sie läuft ohne Server und ohne Internet. Spielstände aus v0.1 laden weiter. Ältere Releases bleiben unverändert stehen, zum Beispiel [v0.1](../../releases/tag/v0.1).
+Vier von ihnen kämpfen gleichzeitig. Wenn du übernachtest, erzählen die Gefährten nachts von sich. Wer neu dazukommt, ist mindestens auf Jorins Stufe.
 
-Steuerung am PC: Pfeiltasten zum Laufen, Umschalt zum Rennen, Enter oder Leertaste zum Sprechen und Untersuchen, Esc für das Menü.
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="Bilder/menue/Hauptmenue.webp" alt="Hauptmenü mit Jorin, Selva, Brakka und Mira"><br><b>Die Gruppe</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/menue/Laden.webp" alt="Laden mit Waffen und Rüstungen"><br><b>Einkauf in der Schmiede</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/menue/Weltkarte.webp" alt="Weltkarte im Spiel mit rotem Punkt am eigenen Standort"><br><b>Die Weltkarte zeigt, wo du stehst</b></td>
+</tr>
+</table>
 
-Ab v0.2 in der Browser- und Handy-Fassung:
-- **Browser:** Das Bild passt sich jeder Fenstergröße an. F4 oder F11 schaltet auf Vollbild, ebenso Optionen → Vollbild.
-- **Handy:** Steuerkreuz zum Laufen (ganz außen drücken = rennen), OK zum Sprechen und Bestätigen, Menü (in Menüs und Gesprächen heißt die Taste „Zurück“). Die Tasten liegen neben dem Bild, nie darauf. Tippen aufs Bild geht weiter. Unter Optionen → Bildschirm-Tasten lassen sie sich ausschalten.
+## Kämpfe
 
-## Was es gibt
+Es gibt 42 Arten von Gegnern, darunter ein starker Wächter in jedem Dungeon. Alle stehen sichtbar in der Welt, und die meisten verfolgen dich, wenn du ihnen zu nahe kommst. Bei Berührung beginnt ein klassischer Rundenkampf in Seitenansicht: Die Figuren treten vor, schwingen ihre Waffe, zaubern und weichen aus.
 
-- **Eine Welt ohne Ladezonen:** 1000 × 1000 Felder aus 5 × 5 Teilkarten. Ein eigenes Plugin wechselt die Teilkarten unsichtbar, man läuft einfach weiter.
-- **Biome:** Wiesen, dichte Wälder, Steppe, Wüste, Schneeland mit Nadelwald, Sumpf, Gebirge mit Treppen, Strände, Flüsse mit Brücken, Seen, drei Inseln und das Schattenland.
-- **Acht Orte und acht Völker:**
-  - Lindenfeld (Start)
-  - Möwenkap (Hafen)
-  - Sylvenheim (Waldvolk)
-  - Felsenhall (Bergvolk)
-  - Oase Sahir (Sandvolk)
-  - Frostwacht (Nordvolk)
-  - Moorwinkel (Pfahldorf)
-  - Kreuzweg (Händler)
-- **Dörfer:** verwinkelt und gemütlich, mit Gärten, Tieren und Funden in Fässern und Kisten. **Jedes Wohnhaus bietet etwas**, zum Beispiel:
-  - eine Aufgabe
-  - eine Truhe
-  - einen Hinweis
-  - Heilung
-  - einen Tausch
-- **Fünf Gefährten:** Jorin (Held), Selva (Magierin), Brakka (Raufbold), Mira (Heilerin) und Fenn (Schurke). Neue Gefährten steigen auf Jorins Stufe ein.
-- **Geschichte (ab v0.2):** Vorspann und Traum vom Schattenturm, Aufwachen bei Mutter Elsa, ein Schatten vor Bertas Tür. Nach jedem Siegel erscheint Morvak, Berta hat ein Geheimnis, die Gefährten erzählen in Nachtgesprächen von sich. Am Ende ein Finale mit eigener Musik, ein Fest unter der Linde und ein Abspann. Während einer Szene steht die Welt still, oben und unten erscheinen Kinobalken.
-- **Kampf in Seitenansicht (ab v0.2):** Die Gruppe steht rechts, die Gegner links. Die Figuren treten vor, schwingen ihre Waffe, zaubern und weichen aus.
-- **Acht Dungeons:** Bienenhöhle, Wurzelruine, Alte Zwergenmine, Sonnengrab, Versunkener Tempel, Eisgrotte, Gezeitengrotte (auf einer Insel, nur mit dem Schiff) und der Schattenturm.
-- **Sichtbare Gegner:** Sie stehen in der Welt, verfolgen dich in ihrer Nähe, und bei Berührung beginnt ein Rundenkampf.
-- **Geheimnisse:**
-  - 94 versteckte Truhen abseits der Wege
-  - zehn Gedenksteine mit Geschichten
-  - Lager mit Reisenden, Steinkreise und alte Gräber
-- **Weltkarte als Gegenstand:** Sie zeigt, wo man gerade steht.
-- **Musik und Geräusche (ab v0.2):** Jedes Gebiet und jeder Ort hat eigene Musik aus dem RPG Maker. In Häusern läuft sie leiser, dazu kommt Raumklang: Gäste im Gasthaus, Kaminfeuer, Schmiede, Uhr. Draußen hört man Wind, Flussrauschen, Brandung, Lagerfeuer, Brunnen und Tiere, je nach Nähe lauter oder leiser.
-- **Tiefe (ab v0.2):** Klippen mit festen Kanten, Treppen, Wasserfälle, Klammbrücken und Schatten. Wolkenschatten ziehen über die Welt, im Wald fällt Licht durch die Bäume, im Sumpf liegt Nebel. Felsenhall hat eine Oberstadt, Lindenfeld einen Ältestenhügel, vier Dungeons Vorsprünge mit Truhe und drei Abgründe mit Holzbrücke. In den Optionen lassen sich die Ebenen ausschalten („Tiefeneffekte“).
-- **Gemütliche Häuser (ab v0.2):** dicht eingerichtete Häuser im Stil jedes Volkes, Gasthäuser mit Galerie, Dinge zum Untersuchen und Katzen am Feuer.
+<p align="center">
+  <img src="Bilder/film/Kampf.webp" width="640" alt="Kurzer Film: Ein Kampf in Seitenansicht mit einem großen Zauber">
+</p>
 
-## Interaktive Karte
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Feuersturm.webp" alt="Feuersäulen treffen einen Wurzeltroll"><br><b>Selvas Feuersturm</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Frostdrache.webp" alt="Jorin greift in der Eisgrotte einen großen Drachen an"><br><b>Der Frostdrache</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Grossheilung.webp" alt="Grünes Licht heilt die ganze Gruppe"><br><b>Mira heilt alle</b></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Grabwaechterin.webp" alt="Befehlsmenü im Kampf gegen eine Schlangenfrau im Sonnengrab"><br><b>Die Grabwächterin</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Gewitter.webp" alt="Blitze treffen drei Gegner im Sumpf"><br><b>Gewitter über dem Moor</b></td>
+<td width="33%" align="center" valign="top"><img src="Bilder/kampf/Eissturm.webp" alt="Eisspitzen treffen drei Skorpione"><br><b>Eissturm in der Wüste</b></td>
+</tr>
+</table>
 
-Die Karte ist eine einzige HTML-Datei und läuft ohne Internet, am PC und auf dem Handy. Sie wird direkt aus den Spieldaten erzeugt. Darin stecken alle 1472 Ereignisse des Spiels, ohne Ausnahme, auch die Gespräche während der Kämpfe.
+## Acht Dungeons
 
-- **Welt:** Man sieht die ganze Welt von oben und kann in die Dörfer hineinzoomen. Die Dörfer sind in Originalgröße gezeichnet.
-- **Häuser:** Ein Klick auf ein Haus zeigt, was es bietet. „Hineingehen“ öffnet den Innenraum mit allen Bewohnern.
-- **Figuren und Truhen:** Ein Klick zeigt die Dialoge, Bedingungen und Auswahlmöglichkeiten. Dazu kommen Geschenke, Truheninhalte, Ladenangebote mit Preisen und Aufgaben mit Belohnung.
-- **Dungeons:** Jeder Dungeon lässt sich wie ein Innenraum ansehen, mit Truhen, Heilkristall, Gegnergruppen und Boss samt Werten und Beute.
-- **Übersichten:** Es gibt Listen für Orte, Dungeons, Geheimnisse (versteckte Truhen, Gedenksteine, Reisende, Funde), Läden, Aufgaben und Gegner.
-- **Suche:** Sie findet Orte, Figuren, Gegenstände und jeden Satz aus den Dialogen.
-- **Gegenstände:** Ein Klick auf einen Gegenstand zeigt seine Werte und wo man ihn bekommt.
+In sechs von ihnen liegt je ein Siegel, bewacht von einem vergifteten Hüter. Die Gezeitengrotte liegt auf einer Insel, dorthin kommst du nur mit dem Schiff. In jedem Dungeon gibt es einen Heilkristall zum Ausruhen und Speichern.
 
-Die Bilder zeichnet der Kartencode des RPG Maker selbst. Ein Vergleich mit Bildschirmfotos aus dem laufenden Spiel ergibt gleiche Pixel. Nur animiertes Wasser weicht ab.
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Bienenhoehle.webp" alt="Heilkristall in der Bienenhöhle"><br><b>Bienenhöhle</b><br><sub>zum Einstieg</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Wurzelruine.webp" alt="Treppe zu einer Truhe in der überwucherten Wurzelruine"><br><b>Wurzelruine</b><br><sub>Waldsiegel</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Alte-Zwergenmine.webp" alt="Holzbrücke über einem Abgrund in der Zwergenmine"><br><b>Alte Zwergenmine</b><br><sub>Bergsiegel</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Sonnengrab.webp" alt="Knochen und Untote im Sonnengrab"><br><b>Sonnengrab</b><br><sub>Sandsiegel</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Gezeitengrotte.webp" alt="Heilkristall und Wasserbecken in der Gezeitengrotte"><br><b>Gezeitengrotte</b><br><sub>Meersiegel</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Versunkener-Tempel.webp" alt="Truhen am Wasser im Versunkenen Tempel"><br><b>Versunkener Tempel</b><br><sub>Moorsiegel</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Eisgrotte.webp" alt="Eistreppe zu einer Truhe in der Eisgrotte"><br><b>Eisgrotte</b><br><sub>Frostsiegel</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/dungeons/Schattenturm.webp" alt="Holzbrücke über farbigem Nebel im Schattenturm"><br><b>Schattenturm</b><br><sub>das Ziel der Reise</sub></td>
+</tr>
+</table>
 
-## Bilder
+## Die interaktive Karte
 
-| Kampf in Seitenansicht | Gasthaus „Zur Linde“ | Felsenhall mit Oberstadt |
+> ⚠️ **Achtung:** Die Karte verrät alle Geheimnisse und viel von der Geschichte. Auch die Bilder hier zeigen eine Aufgabe und etwas Beute.
+
+Zum Spiel gibt es eine Karte, die alles zeigt: **jedes Haus, jede Figur, jede Truhe, jeden Gegner, jeden Dialog.** Sie ist eine einzige HTML-Datei, läuft ohne Internet am PC und auf dem Handy und wird direkt aus den Spieldaten erzeugt.
+
+<p align="center">
+  <img src="Bilder/film/Karte.webp" width="720" alt="Kurzer Film: Die interaktive Karte zoomt von der ganzen Welt nach Möwenkap und zeigt, was Miras Haus bietet">
+</p>
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/karte/Dorf.webp" alt="Interaktive Karte: Kreuzweg herangezoomt"><br><b>Jedes Dorf in Originalgröße</b><br><sub>hier Kreuzweg mit allen Häusern und Bewohnern</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/karte/Innenraum.webp" alt="Interaktive Karte: Hanna Weber mit Aufgabe und Dialogen"><br><b>Jede Figur mit ihren Dialogen</b><br><sub>dazu Aufgaben, Belohnungen und Geschenke</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="Bilder/karte/Dungeon.webp" alt="Interaktive Karte: Eisgrotte mit Truhen, Gegnern und Brücke"><br><b>Dungeons mit Truhen und Gegnern</b><br><sub>samt Werten und Beute</sub></td>
+<td width="50%" align="center" valign="top"><img src="Bilder/karte/Suche.webp" alt="Interaktive Karte: Suchtreffer für Königshonig"><br><b>Die Suche findet alles</b><br><sub>hier: Wo gibt es Königshonig?</sub></td>
+</tr>
+</table>
+
+<p align="center">
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Karte-v0.2.html"><b>Karte herunterladen</b></a> (HTML, 52 MB)
+</p>
+
+- **Hineinzoomen:** Von der ganzen Welt bis in die Gassen der Dörfer, dort in Originalgröße.
+- **Häuser betreten:** Ein Klick zeigt, was ein Haus bietet. „Hineingehen“ öffnet den Innenraum mit allen Bewohnern.
+- **Alles nachlesen:** Dialoge, Bedingungen, Geschenke, Truheninhalte, Ladenpreise und Belohnungen, bei Gegnern Werte und Beute.
+- **Suchen:** Die Suche findet Orte, Figuren, Gegenstände und jeden Satz aus den Dialogen.
+- **Übersichten:** Listen für Orte, Dungeons, Geheimnisse, Läden, Aufgaben und Gegner.
+
+## Das Walkthrough-Video
+
+> ⚠️ **Achtung:** Das Video verrät die ganze Geschichte, auch das Ende.
+
+Das ganze Spiel von Anfang bis Ende: 98 Minuten mit Ton, Einblendungen und 97 Kapitelmarken zum Springen. Ein Autopilot spielt, lange Wege laufen im Zeitraffer. Zu sehen sind alle acht Dungeons, alle Gefährten, viele Verstecke und das Ende.
+
+<p align="center">
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4"><img src="Bilder/video/Anfang.webp" width="32%" alt="Standbild aus dem Video: Titelbild mit der Einblendung „Siegelbund – kompletter Walkthrough“"></a>
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4"><img src="Bilder/video/Lindenfeld.webp" width="32%" alt="Standbild aus dem Video: Jorin läuft durch Lindenfeld"></a>
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4"><img src="Bilder/video/Moewenkap.webp" width="32%" alt="Standbild aus dem Video: Jorin trifft Mira am Hafen von Möwenkap"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ILIuIcIaI/Open-World-RPG/releases/download/v0.2/Siegelbund-Walkthrough-v0.2.mp4"><b>Video herunterladen</b></a> (MP4, 1,24 GB)
+</p>
+
+<details>
+<summary><b>Wo finde ich was im Video?</b></summary>
+
+| Zeit | Station |
+|--:|---|
+| 0:00 | Titelbild und Jorins Traum |
+| 2:21 | Lindenfeld |
+| 9:21 | Bienenhöhle |
+| 14:23 | Möwenkap, Mira kommt dazu |
+| 17:55 | Kreuzweg |
+| 19:42 | Sylvenheim, Selva kommt dazu |
+| 24:48 | Wurzelruine |
+| 31:54 | Felsenhall, Brakka kommt dazu |
+| 36:26 | Alte Zwergenmine |
+| 43:22 | Oase Sahir, Fenn kommt dazu |
+| 46:10 | Sonnengrab |
+| 54:42 | Mit der „Seeschwalbe“ zur Insel |
+| 55:29 | Gezeitengrotte |
+| 1:03:29 | Moorwinkel |
+| 1:06:15 | Versunkener Tempel |
+| 1:12:44 | Frostwacht |
+| 1:15:43 | Eisgrotte |
+| 1:24:38 | Schattenturm |
+| 1:30:02 | Der letzte Kampf |
+| 1:38:18 | Das Ende |
+
+</details>
+
+## Steuerung
+
+| | PC | Handy |
 |---|---|---|
-| ![Kampf](Bilder/Kampf.jpg) | ![Gasthaus](Bilder/Gasthaus.jpg) | ![Felsenhall](Bilder/Felsenhall.jpg) |
+| Laufen | Pfeiltasten | Steuerkreuz |
+| Rennen | Umschalt halten | Steuerkreuz ganz außen drücken |
+| Sprechen, untersuchen | Enter oder Leertaste | OK oder aufs Bild tippen |
+| Menü, zurück | Esc | Menü / Zurück |
+| Vollbild | F4 (im Browser auch F11) | Taste „Vollbild“, wenn der Browser es erlaubt |
 
-| Möwenkap am Hafen | Frostwacht im Schnee | Die ganze Welt |
-|---|---|---|
-| ![Möwenkap](Bilder/Moewenkap.jpg) | ![Frostwacht](Bilder/Frostwacht.jpg) | ![Die Welt von oben](Bilder/Welt.jpg) |
+<p align="center">
+  <img src="Bilder/handy/Spiel-hoch.webp" width="195" alt="Das Spiel am Handy im Hochformat, die Tasten liegen unter dem Bild">
+  &nbsp;
+  <img src="Bilder/handy/Karte-hoch.webp" width="195" alt="Die interaktive Karte am Handy, ein Haus ist angetippt">
+  &nbsp;
+  <img src="Bilder/handy/Kampf-quer.webp" width="400" alt="Ein Kampf am Handy im Querformat, die Tasten liegen links und rechts neben dem Bild">
+</p>
 
-Alle acht Orte von oben. Oben: Lindenfeld, Möwenkap, Sylvenheim, Felsenhall. Unten: Oase Sahir, Frostwacht, Moorwinkel, Kreuzweg.
+Am Handy liegen die Tasten neben dem Bild, nie darauf: hochkant darunter, quer links und rechts. Unter Optionen → Bildschirm-Tasten lassen sie sich ausschalten. Wolken, Licht und Nebel schaltest du unter Optionen → Tiefeneffekte ab.
 
-![Alle Orte](Bilder/Alle-Orte.jpg)
+## Für Bastler
 
-## Inhalt des Repositorys
+In diesem Repository liegen das RPG-Maker-Projekt, die eigenen Plugins und die Werkzeuge, die Welt, Häuser, Dungeons, Musikzuordnung und Karte erzeugen. Zum Öffnen brauchst du den RPG Maker MV (Version 1.6.3). Grafik, Musik und Klänge gehören zum RPG Maker und dürfen nicht für andere Zwecke verwendet werden, siehe [Rechte](#rechte).
+
+<details>
+<summary><b>Was liegt wo?</b></summary>
 
 | Ordner | Inhalt |
 |---|---|
-| `Projekt/` | Das RPG-Maker-MV-Projekt. Im RPG Maker über *Datei → Projekt öffnen* die Datei `Projekt/Game.rpgproject` öffnen. Vorher einmal die fünf fehlenden Bilder holen (siehe „Selbst bauen“), sonst hält das Spiel auf der ersten Weltkarte an. |
+| `Projekt/` | Das RPG-Maker-MV-Projekt. Im RPG Maker über *Datei → Projekt öffnen* die Datei `Projekt/Game.rpgproject` öffnen. Vorher einmal die fünf fehlenden Bilder holen (siehe [Rechte](#rechte), „Ausnahmen“), sonst hält das Spiel auf der ersten Weltkarte an. |
 | `Werkzeuge/world/` | Node.js-Skripte, die Datenbank, Welt, Orte, Innenräume und Dungeons erzeugen, dazu Prüf- und Testskripte. |
 | `Werkzeuge/build/` | Erzeugt die Handy-HTML und die Windows-Version. |
 | `Werkzeuge/karte/` | Erzeugt die interaktive Karte aus den Spieldaten und prüft sie. |
@@ -102,7 +335,12 @@ Alle acht Orte von oben. Oben: Lindenfeld, Möwenkap, Sylvenheim, Felsenhall. Un
 | `MESSUNG.md` | Messwerte zur nahtlosen Welt (Ladezeit, Wechsel der Teilkarten). |
 | `CHANGELOG.md` | Was sich von Version zu Version geändert hat. |
 
-Eigene Plugins in `Projekt/js/plugins/`:
+</details>
+
+<details>
+<summary><b>Eigene Plugins</b></summary>
+
+Alle liegen in `Projekt/js/plugins/`.
 
 - `WeltNahtlos.js`: setzt die 25 Teilkarten zu einer Welt zusammen und wechselt sie ohne Ladezone. Übernimmt in alten Spielständen geöffnete Truhen und aufgehobene Funde, deren Ereignis auf eine Nachbarkarte gewandert ist (`<Altnummer:Karte,Nr>`).
 - `WeltKampfhintergrund.js`: passender Kampfhintergrund je nach Gegend.
@@ -114,18 +352,22 @@ Eigene Plugins in `Projekt/js/plugins/`:
 
 Nur in der Handy-HTML: `Werkzeuge/build/WeltSkalierung.js` (Bild füllt jedes Fenster, Bildschirm-Tasten). `build_single.js` bettet die Datei ein; im Projektordner und in der Windows-Fassung ist sie nicht dabei.
 
+</details>
+
+<details>
+<summary><b>Selbst bauen</b></summary>
+
 Der Spielname steht nur in `Werkzeuge/spielname.json`. Datenbank, Welt, Builds, Walkthrough und Karte lesen ihn dort.
 
-Klang-Werkzeuge in `Werkzeuge/`:
-
-- `world/klang.mjs`: alle Klangtabellen (Musik je Gebiet und Ort, Raumklang, Klangquellen), erzeugt `Projekt/data/WeltKlang.json`.
-- `build/klang_dateien.cjs`: kopiert die benutzten Original-Klänge aus dem RPG Maker (`--kopieren`) und prüft sie per SHA-256 (`--pruefen`).
-- `world/klang_sim.mjs`: prüft, dass die Musik an Gebietsgrenzen nicht flackert.
-- `world/t_klang.cjs`: stummer Spieltest der Musik und Geräusche im Headless-Chrome.
-
-## Selbst bauen
-
 Die Welt wird komplett von Skripten erzeugt. Achtung: Ein neuer Lauf überschreibt alle Karten, im Editor bearbeitete Karten gehen dabei verloren.
+
+Die Skripte sind für den Rechner geschrieben, auf dem das Spiel entstanden ist. Auf einem anderen Rechner musst du zuerst einige Pfade anpassen:
+
+- Der RPG Maker liegt dort unter `E:/SteamLibrary/steamapps/common/RPG Maker MV`, Chrome unter `C:/Program Files/Google/Chrome`.
+- `db.mjs` liest deutsche Menütexte aus einem anderen Projekt, das nicht hier liegt.
+- `mcp.mjs` braucht Hilfsmodule aus einem RPG-Maker-MV-MCP, der nicht hier liegt.
+
+Zum Öffnen, Spielen und Ändern im RPG Maker brauchst du die Skripte nicht.
 
 ```
 cd Werkzeuge/world
@@ -138,9 +380,10 @@ node reach_game.cjs --welt           # Prüfung: alles zu Fuß erreichbar, kein 
 node t_nummern.cjs                   # Spieltest: alte Spielstände behalten geöffnete Truhen und Funde
 ```
 
-Builds:
+Builds (im Hauptordner des Projekts ausführen):
 
 ```
+mkdir Builds                         # nur beim ersten Mal
 node Werkzeuge/build/build_single.js Builds/Siegelbund-0.2.html "Siegelbund"
 node Werkzeuge/build/build_windows.js Builds/Siegelbund-0.2-Windows "Siegelbund"
 ```
@@ -153,14 +396,19 @@ $env:KLANG='kompakt'; node Werkzeuge/build/build_single.js Builds/Siegelbund-0.2
 
 Die Bibliothek fflate, die im Browser die Karten entpackt, liegt in `Werkzeuge/build/vendor/` (MIT-Lizenz).
 
-Kompletter Testdurchlauf (stumm, ohne Aufnahme, vierfache Geschwindigkeit):
+Kompletter Testdurchlauf (vom Hauptordner aus, stumm, ohne Aufnahme, vierfache Geschwindigkeit):
 
 ```
 cd Werkzeuge/world
 node walkthrough.cjs ../../Builds/Siegelbund-0.2.html - --test
 ```
 
-Interaktive Karte (stumm im Headless-Chrome gezeichnet):
+</details>
+
+<details>
+<summary><b>Interaktive Karte bauen und prüfen</b></summary>
+
+Vom Hauptordner aus, stumm im Headless-Chrome gezeichnet:
 
 ```
 cd Werkzeuge/karte
@@ -171,12 +419,42 @@ node verify.cjs ../../Builds/Siegelbund-Karte.html --gegenprobe   # dieselbe Pr�
 node compare_game.cjs    # Vergleich mit Bildschirmfotos aus dem echten Spiel
 ```
 
+Die Bilder zeichnet der Kartencode des RPG Maker selbst. Ein Vergleich mit Bildschirmfotos aus dem laufenden Spiel ergibt gleiche Pixel. Nur animiertes Wasser weicht ab.
+
+</details>
+
+<details>
+<summary><b>Klang-Werkzeuge</b></summary>
+
+Alle liegen in `Werkzeuge/`.
+
+- `world/klang.mjs`: alle Klangtabellen (Musik je Gebiet und Ort, Raumklang, Klangquellen), erzeugt `Projekt/data/WeltKlang.json`.
+- `build/klang_dateien.cjs`: kopiert die benutzten Original-Klänge aus dem RPG Maker (`--kopieren`) und prüft sie per SHA-256 (`--pruefen`).
+- `world/klang_sim.mjs`: prüft, dass die Musik an Gebietsgrenzen nicht flackert.
+- `world/t_klang.cjs`: stummer Spieltest der Musik und Geräusche im Headless-Chrome.
+
+</details>
+
+Was sich von Version zu Version geändert hat, steht im [CHANGELOG](CHANGELOG.md). Entscheidungen, Aufbau und offene Ideen stehen in [STAND.md](STAND.md).
+
+## Rechte
+
 Erstellt mit RPG Maker MV. Grafik, Musik und Klänge stammen aus dem RPG Maker MV (Standard-RTP und mitgelieferte Grundressourcen „BaseResource“) und sind unverändert übernommen.
 
-Ausnahmen:
+> ©Gotcha Gotcha Games Inc./YOJI OJIMA 2015. RPG MAKER ist eine Marke der Gotcha Gotcha Games Inc. Programm und Materialien des RPG Maker MV dürfen nicht aus dem Spiel herausgelöst, verändert oder anderweitig verwendet werden, auch nicht in eigenen Spielen.
+
+Das gilt auch für die Bilder und Klänge in `Projekt/`. Sie liegen nur hier, damit sich das Projekt öffnen lässt.
+
+<details>
+<summary><b>Ausnahmen und Umwandlungen im Einzelnen</b></summary>
+
 - Die Weltkarte im Spiel und ihre Markierung (`img/pictures/Weltkarte.png` und `Markierung.png`) zeichnen die Werkzeuge des Projekts, die Weltkarte verkleinert aus den RTP-Kacheln.
 - In der Handy-HTML sind die meisten Bilder zum Platzsparen ins WebP-Format umgewandelt: Kampfhintergründe, Animationen, das Titelbild und die beiden Hintergründe der Dungeon-Abgründe (DarkSpace1/2) verlustbehaftet, Tilesets, Figuren, Gesichter, Gegner, Bilder und der Sternenhimmel im Traum (StarlitSky) verlustfrei. Die Systembilder, einige Tilesets und die fünf Ebenenbilder der Tiefe bleiben PNG.
 - Die kompakte Handy-Fassung nutzt für Musik und Hintergrundklänge die offiziell komprimierten Fassungen aus dem RPG Maker („BaseResource_Compressed“).
-- Wolken, Nebel, Lichtbahnen und der dunkle Rand in Dungeons (`img/parallaxes`) sind unveränderte Bilder aus dem RPG-Maker-DLC „Parallax Resource Pack“ (BIT/O). Im fertigen Spiel sind sie enthalten, im Repository fehlen sie, denn einzeln darf man sie nicht weitergeben. `node Werkzeuge/build/bild_dateien.cjs --kopieren` holt sie aus der eigenen RPG-Maker-Installation.
+- Wolken, Nebel, Lichtbahnen und der dunkle Rand in Dungeons (`img/parallaxes`) sind unveränderte Bilder aus dem RPG-Maker-DLC „Parallax Resource Pack“ (BIT/O). Im fertigen Spiel sind sie enthalten, im Repository fehlen sie, denn einzeln darf man sie nicht weitergeben. Wer das DLC hat, kopiert sie aus dem Ordner `dlc/parallax_Resource_Pack/material/parallaxes` des RPG Maker nach `Projekt/img/parallaxes`: `IrisOut.png`, `ShadowClouds.png`, `Smog.png`, `SunLightThin_LT.png` und `SunLight_T.png`. Das macht auch `node Werkzeuge/build/bild_dateien.cjs --kopieren`, wenn der Pfad zum RPG Maker im Skript stimmt.
+- Die Bilder der interaktiven Karte sind aus dem Spiel heraus gezeichnet und als WebP gepackt.
+- Die Bilder und kurzen Filme auf dieser Seite sind Aufnahmen aus dem Spiel und aus der Karte, gespeichert als WebP oder JPG. Auch für sie gilt der Hinweis oben.
 
-©Gotcha Gotcha Games Inc./YOJI OJIMA 2015. RPG MAKER ist eine Marke der Gotcha Gotcha Games Inc. Programm und Materialien des RPG Maker MV dürfen nicht aus dem Spiel herausgelöst, verändert oder anderweitig verwendet werden, auch nicht in eigenen Spielen.
+</details>
+
+Enthaltene freie Bibliothek: fflate (MIT-Lizenz, `Werkzeuge/build/vendor/`).
